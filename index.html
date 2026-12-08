@@ -160,6 +160,32 @@ textarea{resize:vertical;min-height:44px}
 }
 .hidden{display:none!important}
 
+/* ---------- batch & themes ---------- */
+.batch-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.bcard{
+  background:var(--panel2);border:1px solid var(--border);border-radius:12px;
+  padding:14px;display:flex;flex-direction:column;gap:7px;
+}
+.bcard-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bcard-no{font-weight:700;font-size:13.5px;color:var(--accent2)}
+.bcard-subj{font-size:13.5px;line-height:1.5}
+.bcard-subj .en{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.bcard-chips{display:flex;flex-wrap:wrap;gap:5px}
+.bcard-chips span{
+  font-size:11px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--border);color:var(--muted);
+}
+.bcard .pane-label{margin:6px 0 4px}
+.bcard .prompt-box{font-size:12px;padding:9px 11px;min-height:0}
+.bcard-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.theme-row{
+  display:flex;gap:8px;align-items:center;margin:6px 0;padding:8px 10px;
+  border:1px solid var(--border);border-radius:9px;background:var(--panel2);
+  flex-wrap:wrap;
+}
+.theme-row .t-name{flex:1;min-width:120px;font-size:13.5px;font-weight:600}
+.theme-row .t-count{font-size:12px;color:var(--muted)}
+
 /* ---------- dropzone ---------- */
 .dropzone{
   border:2px dashed var(--border);border-radius:14px;
@@ -234,6 +260,7 @@ footer{
     <button class="nav-btn" data-view="reverse">🖼️ 图片反推</button>
     <button class="nav-btn" data-view="library">⭐ 我的收藏</button>
     <button class="nav-btn" data-view="settings">⚙️ 设置</button>
+    <button class="nav-btn" data-view="batch">🎲 批量生成</button>
   </nav>
 </header>
 
@@ -248,6 +275,11 @@ footer{
       <textarea id="inp-subject" rows="2" placeholder="例如:一只穿着宇航服的橘猫漂浮在太空中"></textarea>
       <label>英文主体(选填,填写后生成效果更佳)</label>
       <input type="text" id="inp-subject-en" placeholder="an orange tabby cat in an astronaut suit floating in space">
+      <label>灵感主题(自定义主题,猫 / 驴子 / 自行车…)</label>
+      <div class="row" style="align-items:center;gap:8px">
+        <select id="sel-theme-asm" style="flex:1"><option value="">🎲 不限(通用灵感)</option></select>
+        <button class="btn ghost" id="btn-theme-new" title="新建自定义主题">➕ 新建主题</button>
+      </div>
       <div class="row">
         <button class="btn ghost" id="btn-random">🎲 随机灵感</button>
         <button class="btn ghost" id="btn-clear">🧹 清空重来</button>
@@ -480,6 +512,64 @@ footer{
   </div>
 </section>
 
+<!-- ================= 批量生成 ================= -->
+<section id="view-batch" class="view">
+  <div class="grid2">
+    <div class="panel">
+      <h2>批量设置(量大管饱)</h2>
+      <label>主题池(先在下方「主题管理」里自由创建)</label>
+      <select id="sel-theme-batch"><option value="">🎲 不限(通用灵感)</option></select>
+      <div class="form-grid">
+        <div>
+          <label>一次生成数量(1–50)</label>
+          <input type="number" id="inp-batch-count" min="1" max="50" value="10">
+        </div>
+        <div>
+          <label>主体来源</label>
+          <select id="sel-batch-subj">
+            <option value="random">随机主题灵感(推荐)</option>
+            <option value="current">沿用「模板组装」当前的画面主体</option>
+          </select>
+        </div>
+      </div>
+      <label class="checkbox"><input type="checkbox" id="ck-batch-chips"> 沿用「模板组装」当前勾选的标签(不勾 = 每张随机搭配标签)</label>
+      <div class="row">
+        <button class="btn primary" id="btn-batch-gen">🎲 开始批量生成</button>
+        <button class="btn" id="btn-batch-copyall">📋 全部复制</button>
+        <button class="btn" id="btn-batch-export">⬇️ 导出 TXT</button>
+      </div>
+      <div class="hint" id="batch-summary"></div>
+
+      <h2>主题管理(猫 / 驴子 / 自行车…随意写)</h2>
+      <div class="hint">
+        每行写一个场景,格式:<b>中文场景 | 英文场景</b>(「|」和英文可省略,不写就中英文都用中文)。<br>
+        保存后,在上方选择该主题,「随机灵感」和「批量生成」就会围绕它转。
+      </div>
+      <label>主题名称</label>
+      <input type="text" id="inp-theme-name" placeholder="例如:🐱 猫 / 🫏 驴子 / 🚲 自行车">
+      <label>场景池(每行一个)</label>
+      <textarea id="inp-theme-ideas" style="min-height:120px" placeholder="一只橘猫在窗台上打盹 | an orange cat napping on the windowsill&#10;黑猫在月光下盯着鱼骨头 | a black cat staring at a fish bone under the moonlight"></textarea>
+      <div class="row">
+        <button class="btn primary" id="btn-theme-save">💾 保存主题</button>
+        <button class="btn ghost hidden" id="btn-theme-cancel">✖ 取消编辑</button>
+      </div>
+      <label>已保存的主题</label>
+      <div id="theme-list"></div>
+    </div>
+    <div class="panel">
+      <h2>玩法说明</h2>
+      <ol class="help-list">
+        <li>先在左侧「主题管理」创建一个主题(猫、驴子、自行车,随意写,每行一个场景)。</li>
+        <li>选好主题、填好数量(最多 50),点「🎲 开始批量生成」。</li>
+        <li>每张卡片含 Midjourney / SD / 自然语言三种格式 + 中文参考,可单独复制或收藏。</li>
+        <li>「📋 全部复制」「⬇️ 导出 TXT」一键带走整批。</li>
+      </ol>
+      <h2>生成结果</h2>
+      <div id="batch-results"><div class="empty">还没有生成。在左侧填好参数,点「开始批量生成」。</div></div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer>PromptForge · AI 提示词工坊 — 纯前端单文件 · 数据仅保存在你的浏览器本地</footer>
@@ -590,6 +680,10 @@ let currentFmt = 'mj';
 let revImage = {dataUrl:null, w:0, h:0, name:''};
 let revLast = null;
 let library = [];
+let customThemes = {};   // 自定义主题:{key:{label, ideas:[{cn,en}]}}
+let themeKey = '';       // 当前选中主题 key('' = 不限/通用灵感)
+let editingTheme = '';   // 正在编辑的主题 key('' = 新建)
+let batchCards = [];     // 批量生成结果缓存
 
 function buildMaps(){
   MAPS.style = Object.fromEntries(STYLES);
@@ -1006,7 +1100,7 @@ function renderLib(){
   const items = library.filter(it => !q || (it.content || '').toLowerCase().includes(q) || (it.title || '').toLowerCase().includes(q));
   $('#lib-count').textContent = library.length ? ('共 ' + library.length + ' 条' + (q ? ',匹配 ' + items.length + ' 条' : '')) : '';
   if(!items.length){
-    list.innerHTML = '<div class="empty">暂无收藏内容。在「模板组装」或「图片反推」中点击「⭐ 收藏」即可保存。</div>';
+    list.innerHTML = '<div class="empty">暂无收藏内容。在「模板组装」「图片反推」或「批量生成」中点击「⭐ 收藏」即可保存。</div>';
     return;
   }
   for(const it of items){
@@ -1014,7 +1108,9 @@ function renderLib(){
     card.className = 'lib-card';
     const badge = it.source === 'reverse'
       ? '<span class="tag tag-rev">图片反推</span>'
-      : '<span class="tag tag-tpl">模板组装</span>';
+      : it.source === 'batch'
+        ? '<span class="tag tag-tpl">批量生成</span>'
+        : '<span class="tag tag-tpl">模板组装</span>';
     card.innerHTML =
       '<div class="lib-head">' + badge +
       '<span class="lib-fmt">' + escapeHtml(it.format || '') + '</span>' +
@@ -1034,6 +1130,191 @@ function renderLib(){
     };
     list.appendChild(card);
   }
+}
+
+/* ================= 自定义主题(用户手动填写) ================= */
+function loadThemes(){
+  try{ customThemes = JSON.parse(localStorage.getItem('pf_themes')) || {}; }catch(e){ customThemes = {}; }
+}
+function saveThemes(){
+  try{ localStorage.setItem('pf_themes', JSON.stringify(customThemes)); return true; }
+  catch(e){ console.warn('[PromptForge] localStorage 写入失败,主题仅保存在本次会话:', e); return false; }
+}
+function themePool(key){
+  const t = customThemes[key];
+  return (t && t.ideas && t.ideas.length) ? t.ideas : IDEAS;
+}
+function themeLabel(key){
+  return (key && customThemes[key]) ? customThemes[key].label : '';
+}
+function onThemeChange(key){
+  themeKey = customThemes[key] ? key : '';
+  $('#sel-theme-asm').value = themeKey;
+  $('#sel-theme-batch').value = themeKey;
+}
+function renderThemeSelects(){
+  if(!customThemes[themeKey]) themeKey = '';
+  ['#sel-theme-asm','#sel-theme-batch'].forEach(id => {
+    const el = $(id);
+    el.innerHTML = '<option value="">🎲 不限(通用灵感)</option>';
+    Object.keys(customThemes).forEach(k => {
+      const op = document.createElement('option');
+      op.value = k;
+      op.textContent = customThemes[k].label + '(' + customThemes[k].ideas.length + ' 个场景)';
+      el.appendChild(op);
+    });
+    el.value = themeKey;
+  });
+}
+function saveTheme(){
+  const name = ($('#inp-theme-name').value || '').trim();
+  const lines = ($('#inp-theme-ideas').value || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if(!name){ toast('请写一个主题名称(比如 🐱 猫)','warn'); return; }
+  if(!lines.length){ toast('请至少写一个场景,每行一个','warn'); return; }
+  const ideas = lines.map(line => {
+    const i = line.indexOf('|');
+    const cn = (i < 0 ? line : line.slice(0, i)).trim();
+    const en = (i < 0 ? '' : line.slice(i + 1)).trim();
+    return {cn, en: en || cn};
+  });
+  const key = editingTheme || ('t' + Date.now());
+  customThemes[key] = {label:name, ideas};
+  const persisted = saveThemes();
+  editingTheme = '';
+  $('#inp-theme-name').value = '';
+  $('#inp-theme-ideas').value = '';
+  $('#btn-theme-cancel').classList.add('hidden');
+  themeKey = key;
+  renderThemeSelects(); renderThemeList();
+  toast(persisted
+    ? '主题已保存并启用:' + name + '(' + ideas.length + ' 个场景)✨'
+    : '主题已启用:' + name + '(' + ideas.length + ' 个场景)⚠️ 浏览器存储不可用,本次会话有效、刷新后会丢失',
+    persisted ? '' : 'warn');
+}
+function renderThemeList(){
+  const box = $('#theme-list');
+  const keys = Object.keys(customThemes);
+  if(!keys.length){
+    box.innerHTML = '<div class="empty">还没有主题。在左侧随意写一个:猫、驴子、自行车…</div>';
+    return;
+  }
+  box.innerHTML = '';
+  keys.forEach(k => {
+    const t = customThemes[k];
+    const row = document.createElement('div');
+    row.className = 'theme-row';
+    row.innerHTML = '<span class="t-name">' + escapeHtml(t.label) + '</span>' +
+      '<span class="t-count">' + t.ideas.length + ' 个场景</span>' +
+      '<button class="btn ghost small" data-act="use">使用</button>' +
+      '<button class="btn ghost small" data-act="edit">✏️ 编辑</button>' +
+      '<button class="btn ghost small danger" data-act="del">🗑️ 删除</button>';
+    row.querySelector('[data-act=use]').onclick = () => { onThemeChange(k); toast('已切换到主题:' + t.label); };
+    row.querySelector('[data-act=edit]').onclick = () => {
+      editingTheme = k;
+      $('#inp-theme-name').value = t.label;
+      $('#inp-theme-ideas').value = t.ideas.map(x => (x.en && x.en !== x.cn) ? (x.cn + ' | ' + x.en) : x.cn).join('\n');
+      $('#btn-theme-cancel').classList.remove('hidden');
+      $('#inp-theme-name').focus();
+      toast('正在编辑「' + t.label + '」,改完点保存即覆盖');
+    };
+    row.querySelector('[data-act=del]').onclick = () => {
+      if(confirm('删除主题「' + t.label + '」?')){
+        delete customThemes[k];
+        if(themeKey === k) themeKey = '';
+        saveThemes(); renderThemeSelects(); renderThemeList();
+        toast('已删除主题');
+      }
+    };
+    box.appendChild(row);
+  });
+}
+
+/* ================= 批量生成(量大管饱) ================= */
+function randOf(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function runBatch(){
+  const count = Math.max(1, Math.min(50, parseInt($('#inp-batch-count').value, 10) || 10));
+  const pool = themePool(themeKey);
+  const useCur = $('#sel-batch-subj').value === 'current';
+  const fixedChips = $('#ck-batch-chips').checked;
+  const g = gather();
+  batchCards = [];
+  for(let i = 0; i < count; i++){
+    let ideaCn, ideaEn;
+    if(useCur && (g.subject || g.subjectEn)){ ideaCn = g.subject; ideaEn = g.subjectEn || g.subject; }
+    else { const it = randOf(pool); ideaCn = it.cn; ideaEn = it.en; }
+    let sEn, lEn, cEn, colEn, qEn, sCn, lCn, cCn, colCn, qCn;
+    if(fixedChips){
+      sCn = joinCn(sel.style);   sEn = joinEn(sel.style, MAPS.style);
+      lCn = joinCn(sel.light);   lEn = joinEn(sel.light, MAPS.light);
+      cCn = joinCn(sel.comp);    cEn = joinEn(sel.comp, MAPS.comp);
+      colCn = joinCn(sel.color); colEn = joinEn(sel.color, MAPS.color);
+      qCn = qEn = [...sel.quality].join(', ');
+    } else {
+      const st = randOf(STYLES), li = randOf(LIGHT), co = randOf(COMP), cl = randOf(COLOR), q = randOf(QUALITY);
+      sCn = st[0]; sEn = st[1];
+      lCn = li[0]; lEn = li[1];
+      cCn = co[0]; cEn = co[1];
+      colCn = cl[0]; colEn = cl[1];
+      qCn = qEn = q;
+    }
+    const ar = randOf(['1:1','4:3','3:2','16:9','2:3','9:16']);
+    const ver = randOf(['7','6.1','niji 6']);
+    const styl = randOf([100,250,500,750]);
+    const subj = ideaEn || ideaCn;
+    const mj = [subj, sEn, lEn, cEn, colEn, qEn].filter(Boolean).join(', ') +
+      ' --ar ' + ar + (ver === 'niji 6' ? ' --niji 6' : ' --v ' + ver) + ' --s ' + styl;
+    const sd = ['masterpiece, best quality', qEn, subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ');
+    const nl = [subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ') + '.';
+    const cn = [ideaCn, sCn, lCn, cCn, colCn].filter(Boolean).join('、') + '。';
+    batchCards.push({
+      ideaCn, ideaEn,
+      chips: [sCn, lCn, cCn, colCn, qCn].filter(Boolean),
+      mj, sd, neg: DEFAULT_NEG, nl, cn,
+      theme: themeLabel(themeKey) || '不限'
+    });
+  }
+  renderBatch();
+  $('#batch-summary').textContent = '本次已生成 ' + count + ' 条 · 主题:' + (themeLabel(themeKey) || '不限') +
+    ' · ' + new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  toast('批量生成完成 🎉 共 ' + count + ' 条');
+}
+function batchFullText(c, i){
+  return '【' + (i+1) + '】' + c.ideaCn +
+    '\n— Midjourney —\n' + c.mj +
+    '\n— SD 正向 —\n' + c.sd +
+    '\n— SD 负面 —\n' + c.neg +
+    '\n— 自然语言 —\n' + c.nl +
+    '\n— 中文参考 —\n' + c.cn;
+}
+function renderBatch(){
+  const box = $('#batch-results');
+  if(!batchCards.length){
+    box.innerHTML = '<div class="empty">还没有生成。在左侧填好参数,点「开始批量生成」。</div>';
+    return;
+  }
+  box.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'batch-grid';
+  batchCards.forEach((c, i) => {
+    const card = document.createElement('div');
+    card.className = 'bcard';
+    card.innerHTML =
+      '<div class="bcard-head"><span class="bcard-no">#' + (i+1) + '</span><span class="tag tag-tpl">' + escapeHtml(c.theme) + '</span></div>' +
+      '<div class="bcard-subj">' + escapeHtml(c.ideaCn) + ((c.ideaEn && c.ideaEn !== c.ideaCn) ? '<span class="en">' + escapeHtml(c.ideaEn) + '</span>' : '') + '</div>' +
+      '<div class="bcard-chips">' + c.chips.map(x => '<span>' + escapeHtml(x) + '</span>').join('') + '</div>' +
+      '<div class="pane-label">Midjourney</div><div class="prompt-box">' + escapeHtml(c.mj) + '</div>' +
+      '<div class="pane-label">Stable Diffusion</div><div class="prompt-box">' + escapeHtml(c.sd) + '</div>' +
+      '<div class="pane-label">SD 负面</div><div class="prompt-box neg">' + escapeHtml(c.neg) + '</div>' +
+      '<div class="pane-label">自然语言</div><div class="prompt-box">' + escapeHtml(c.nl) + '</div>' +
+      '<div class="pane-label">中文参考</div><div class="prompt-box cn">' + escapeHtml(c.cn) + '</div>' +
+      '<div class="bcard-actions">' +
+      '<button class="btn ghost small" data-act="copy">📋 复制</button>' +
+      '<button class="btn ghost small" data-act="star">⭐ 收藏</button></div>';
+    card.querySelector('[data-act=copy]').onclick = () => copyText(batchFullText(c, i));
+    card.querySelector('[data-act=star]').onclick = () => addToLib(batchFullText(c, i), 'batch', '批量生成');
+    grid.appendChild(card);
+  });
+  box.appendChild(grid);
 }
 
 /* ================= 导航 / 视图 ================= */
@@ -1070,9 +1351,10 @@ function bindEvents(){
     renderOutputs();
   });
 
-  // 随机灵感
+  // 随机灵感(从当前选中的自定义主题里抽;不限 = 通用灵感)
   $('#btn-random').onclick = () => {
-    const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
+    const pool = themePool(themeKey);
+    const idea = pool[Math.floor(Math.random() * pool.length)];
     $('#inp-subject').value = idea.cn;
     $('#inp-subject-en').value = idea.en;
     const pick = new Set();
@@ -1080,7 +1362,43 @@ function bindEvents(){
     sel.style = pick;
     renderChips();
     renderOutputs();
-    toast('已填入随机灵感 🎲');
+    toast('已填入随机灵感 🎲' + (themeLabel(themeKey) ? '(主题:' + themeLabel(themeKey) + ')' : ''));
+  };
+
+  // 自定义主题:选择联动 + 保存/取消
+  $('#sel-theme-asm').onchange = e => onThemeChange(e.target.value);
+  $('#sel-theme-batch').onchange = e => onThemeChange(e.target.value);
+  $('#btn-theme-save').onclick = saveTheme;
+  $('#btn-theme-cancel').onclick = () => {
+    editingTheme = '';
+    $('#inp-theme-name').value = '';
+    $('#inp-theme-ideas').value = '';
+    $('#btn-theme-cancel').classList.add('hidden');
+  };
+  $('#btn-theme-new').onclick = () => {
+    switchView('batch');
+    setTimeout(() => {
+      const el = $('#inp-theme-name');
+      if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus(); }
+    }, 80);
+  };
+
+  // 批量生成
+  $('#btn-batch-gen').onclick = runBatch;
+  $('#btn-batch-copyall').onclick = () => {
+    if(!batchCards.length){ toast('还没有生成','warn'); return; }
+    copyText(batchCards.map((c, i) => batchFullText(c, i)).join('\n\n──────────────\n\n'));
+  };
+  $('#btn-batch-export').onclick = () => {
+    if(!batchCards.length){ toast('还没有生成','warn'); return; }
+    const txt = batchCards.map((c, i) => batchFullText(c, i)).join('\n\n──────────────\n\n');
+    const blob = new Blob(['\ufeff' + txt], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'promptforge-batch-' + Date.now() + '.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    toast('已导出 ' + batchCards.length + ' 条提示词 ⬇️');
   };
 
   // 清空
@@ -1196,12 +1514,15 @@ function bindEvents(){
     }
   };
   $('#btn-wipe').onclick = () => {
-    if(confirm('将清除所有本地数据(API 设置与收藏),确定?')){
+    if(confirm('将清除所有本地数据(API 设置、收藏、自定义主题),确定?')){
       localStorage.removeItem('pf_settings');
       localStorage.removeItem('pf_library');
+      localStorage.removeItem('pf_themes');
       library = [];
+      customThemes = {}; themeKey = ''; editingTheme = ''; batchCards = [];
       loadSettingsUI();
       renderLib();
+      renderThemeSelects(); renderThemeList();
       updateApiHints();
       toast('已清除所有本地数据');
     }
@@ -1216,9 +1537,12 @@ function init(){
   fillSelect('#sel-version', ['7','6.1','6','niji 6','5.2'], '7');
   loadSettingsUI();
   loadLib();
+  loadThemes();
   bindEvents();
   renderOutputs();
   renderLib();
+  renderThemeSelects();
+  renderThemeList();
   updateApiHints();
 }
 init();
