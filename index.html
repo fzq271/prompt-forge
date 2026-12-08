@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptForge · AI 提示词工坊</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#131722; --panel2:#0d1119; --border:#232b3d;
+  --text:#e6e9f0; --muted:#8a93a6;
+  --accent:#7c5cff; --accent2:#22d3ee;
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.14), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(34,211,238,.10), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:14px; line-height:1.6; min-height:100vh;
+}
+input,textarea,select,button{font-family:inherit;accent-color:var(--accent)}
+a{color:var(--accent2)}
+
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:12px 24px;
+  background:rgba(11,14,20,.82);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;letter-spacing:.5px}
+.logo-mark{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:9px;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 4px 14px rgba(124,92,255,.4);
+}
+.logo-sub{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{
+  border:1px solid var(--border);background:transparent;color:var(--muted);
+  padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13.5px;
+  transition:all .18s;
+}
+.nav-btn:hover{color:var(--text);border-color:var(--accent)}
+.nav-btn.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-color:transparent;color:#fff;font-weight:600;
+}
+
+/* ---------- layout ---------- */
+main{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.grid2{grid-template-columns:1fr}}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.panel h2{font-size:15px;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.panel h2:first-child{margin-top:0}
+.panel h2::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+
+/* ---------- form ---------- */
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+label .req{color:var(--bad)}
+input[type=text],input[type=password],textarea,select{
+  width:100%;background:var(--panel2);border:1px solid var(--border);
+  border-radius:8px;padding:9px 12px;color:var(--text);font-size:14px;
+  transition:border-color .15s;
+}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+textarea{resize:vertical;min-height:44px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+.checkbox{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--text);margin:10px 0;cursor:pointer}
+.checkbox input{width:15px;height:15px}
+.group-label{font-size:13px;color:var(--muted);margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:5px 12px;border-radius:999px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;
+  transition:all .15s;
+}
+.chip:hover{color:var(--text);border-color:var(--accent)}
+.chip.on{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-color:transparent;color:#fff;
+}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  padding:8px 16px;border-radius:9px;cursor:pointer;font-size:13.5px;
+  transition:all .15s;
+}
+.btn:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;color:#fff;font-weight:600;
+}
+.btn.primary:hover:not(:disabled){filter:brightness(1.1)}
+.btn.ghost{background:transparent}
+.btn.ghost.danger{color:var(--bad)}
+.btn.ghost.danger:hover{border-color:var(--bad)}
+.btn.small{padding:5px 11px;font-size:12px;border-radius:7px}
+.btn.big{width:100%;padding:12px;font-size:15px;margin-top:14px}
+
+/* ---------- output ---------- */
+.output-panel{position:sticky;top:76px}
+@media(max-width:960px){.output-panel{position:static}}
+.out-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.out-head h2{margin:0}
+.badge{
+  font-size:11.5px;padding:3px 10px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,#f59e0b,#ec4899);
+}
+.out-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.out-tab{
+  flex:1;min-width:110px;padding:8px 10px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;
+}
+.out-tab.active{background:var(--panel2);border-color:var(--accent);color:var(--text);font-weight:600}
+.pane{display:none}
+.pane.active{display:block}
+.pane-label{font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+.pane-label:first-child{margin-top:0}
+.prompt-box{
+  background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;font-size:13px;line-height:1.7;
+  font-family:ui-monospace,Consolas,"Courier New",monospace;
+  white-space:pre-wrap;word-break:break-word;min-height:44px;
+}
+.prompt-box.neg{border-color:rgba(248,113,113,.35)}
+.prompt-box.cn{font-family:inherit;color:#c3cad9}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 0;line-height:1.6}
+.hint.ok{color:var(--good)}
+.hint.bad{color:var(--bad)}
+.hint.warnbox{
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);
+  color:#fcd34d;padding:10px 14px;border-radius:10px;
+}
+.warn{
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);
+  color:#fcd34d;padding:10px 14px;border-radius:10px;font-size:13px;margin:12px 0;
+}
+.out-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.empty{
+  color:var(--muted);padding:36px 20px;text-align:center;
+  border:1px dashed var(--border);border-radius:12px;font-size:13.5px;
+}
+.hidden{display:none!important}
+
+/* ---------- dropzone ---------- */
+.dropzone{
+  border:2px dashed var(--border);border-radius:14px;
+  padding:52px 20px;text-align:center;color:var(--muted);
+  cursor:pointer;transition:all .2s;font-size:14px;
+}
+.dropzone:hover,.dropzone.drag{
+  border-color:var(--accent);color:var(--accent2);
+  background:rgba(124,92,255,.06);
+}
+.dropzone .dz-icon{font-size:38px;display:block;margin-bottom:8px}
+#img-card{margin-top:4px}
+#img-preview{
+  max-width:100%;max-height:320px;object-fit:contain;
+  border-radius:10px;border:1px solid var(--border);background:var(--panel2);display:block;
+}
+#img-info{font-size:12.5px;color:var(--muted);margin:8px 0}
+
+/* ---------- library ---------- */
+.lib-toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.lib-toolbar input{flex:1;min-width:200px}
+#lib-count{font-size:12.5px;color:var(--muted)}
+.lib-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:12px;
+}
+.lib-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 9px;border-radius:999px}
+.tag-tpl{background:rgba(124,92,255,.18);color:#b3a1ff}
+.tag-rev{background:rgba(34,211,238,.15);color:#67e3f9}
+.lib-fmt{font-size:12px;color:var(--muted)}
+.lib-date{font-size:11.5px;color:var(--muted);margin-left:auto}
+.lib-content{
+  font-size:12.5px;color:#c3cad9;white-space:pre-wrap;word-break:break-word;
+  max-height:130px;overflow:auto;
+  font-family:ui-monospace,Consolas,monospace;
+  background:var(--panel2);border-radius:8px;padding:10px 12px;
+}
+.lib-actions{display:flex;gap:8px;margin-top:10px}
+
+/* ---------- settings ---------- */
+.kv{font-size:13px;color:var(--muted);margin-top:10px}
+.help-list{padding-left:20px;font-size:13px;color:var(--muted);line-height:2}
+
+/* ---------- toast & footer ---------- */
+.toast{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  padding:10px 20px;border-radius:11px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:99;
+  box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:86vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.warn{border-color:rgba(251,191,36,.5)}
+.toast.bad{border-color:rgba(248,113,113,.55)}
+footer{
+  text-align:center;color:var(--muted);font-size:12px;
+  padding:22px;border-top:1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-mark">✦</span>
+    PromptForge
+    <span class="logo-sub">AI 提示词工坊 · 绘画提示词生成 & 图片反推</span>
+  </div>
+  <nav>
+    <button class="nav-btn active" data-view="assemble">🧩 模板组装</button>
+    <button class="nav-btn" data-view="reverse">🖼️ 图片反推</button>
+    <button class="nav-btn" data-view="library">⭐ 我的收藏</button>
+    <button class="nav-btn" data-view="settings">⚙️ 设置</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= 模板组装 ================= -->
+<section id="view-assemble" class="view active">
+  <div class="grid2">
+    <div class="panel">
+      <h2>描述你的画面</h2>
+      <label>画面主体 <span class="req">*</span>(支持中英文,英文效果更佳)</label>
+      <textarea id="inp-subject" rows="2" placeholder="例如:一只穿着宇航服的橘猫漂浮在太空中"></textarea>
+      <label>英文主体(选填,填写后生成效果更佳)</label>
+      <input type="text" id="inp-subject-en" placeholder="an orange tabby cat in an astronaut suit floating in space">
+      <div class="row">
+        <button class="btn ghost" id="btn-random">🎲 随机灵感</button>
+        <button class="btn ghost" id="btn-clear">🧹 清空重来</button>
+      </div>
+
+      <h2>选择风格与氛围(可多选)</h2>
+      <div class="group-label">艺术风格</div>
+      <div class="chips" id="chips-style"></div>
+      <div class="group-label">光影</div>
+      <div class="chips" id="chips-light"></div>
+      <div class="group-label">构图视角</div>
+      <div class="chips" id="chips-comp"></div>
+      <div class="group-label">色彩</div>
+      <div class="chips" id="chips-color"></div>
+      <div class="group-label">质量增强词(偏 Stable Diffusion / Midjourney)</div>
+      <div class="chips" id="chips-quality"></div>
+
+      <h2>参数与负面提示词</h2>
+      <div class="form-grid">
+        <div>
+          <label>画幅比例(--ar)</label>
+          <select id="sel-ar"></select>
+        </div>
+        <div>
+          <label>Midjourney 版本</label>
+          <select id="sel-version"></select>
+        </div>
+        <div>
+          <label>风格化强度 --s(<span id="stylize-val">100</span>)</label>
+          <input type="range" id="rng-stylize" min="0" max="1000" step="50" value="100" style="width:100%">
+        </div>
+        <div>
+          <label class="checkbox" style="margin-top:26px"><input type="checkbox" id="chk-raw"> 追加 --style raw</label>
+        </div>
+      </div>
+      <label>负面提示词(Stable Diffusion 用,留空使用内置默认)</label>
+      <textarea id="inp-negative" rows="2" placeholder="留空则使用内置默认负面词"></textarea>
+    </div>
+
+    <div class="panel output-panel">
+      <div class="out-head">
+        <h2>生成结果</h2>
+        <span id="ai-badge" class="badge hidden">✨ AI 优化版</span>
+      </div>
+      <div class="out-tabs">
+        <button class="out-tab active" data-fmt="mj">Midjourney</button>
+        <button class="out-tab" data-fmt="sd">Stable Diffusion</button>
+        <button class="out-tab" data-fmt="nl">自然语言通用</button>
+      </div>
+      <div id="cn-hint" class="hint warnbox hidden">⚠️ 主体含中文:建议补充英文描述,或点击下方「AI 优化」自动翻译并增强。</div>
+
+      <div class="pane active" id="pane-mj">
+        <div class="pane-label">英文提示词(直接粘贴到 Midjourney)</div>
+        <div class="prompt-box" id="mj-en"></div>
+        <div class="hint" id="mj-params"></div>
+        <div class="pane-label">中文对照</div>
+        <div class="prompt-box cn" id="mj-cn"></div>
+      </div>
+
+      <div class="pane" id="pane-sd">
+        <div class="pane-label">正向提示词(Positive Prompt)</div>
+        <div class="prompt-box" id="sd-en"></div>
+        <div class="pane-label">负面提示词(Negative Prompt)</div>
+        <div class="prompt-box neg" id="sd-neg"></div>
+        <div class="hint">参考设置:Steps 25–30 · CFG 6–8 · Sampler:DPM++ 2M Karras · 高清修复开启</div>
+        <div class="pane-label">中文对照</div>
+        <div class="prompt-box cn" id="sd-cn"></div>
+      </div>
+
+      <div class="pane" id="pane-nl">
+        <div class="pane-label">英文提示词(适用于 DALL·E / Flux / 即梦 / 可灵 等)</div>
+        <div class="prompt-box" id="nl-en"></div>
+        <div class="pane-label">中文对照</div>
+        <div class="prompt-box cn" id="nl-cn"></div>
+      </div>
+
+      <div class="out-actions">
+        <button class="btn primary" id="btn-copy">📋 复制当前格式</button>
+        <button class="btn" id="btn-ai-polish">✨ AI 优化</button>
+        <button class="btn ghost" id="btn-save-lib">⭐ 收藏</button>
+        <button class="btn ghost hidden" id="btn-ai-clear">↩️ 恢复模板结果</button>
+      </div>
+      <div class="hint">「AI 优化」会调用你在「设置」中配置的大模型,对当前提示词进行翻译、扩写与润色。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 图片反推 ================= -->
+<section id="view-reverse" class="view">
+  <div class="grid2">
+    <div class="panel">
+      <h2>上传图片</h2>
+      <div class="dropzone" id="dropzone">
+        <span class="dz-icon">🖼️</span>
+        点击选择图片,或拖拽图片到此处<br>
+        <span style="font-size:12px">支持 JPG / PNG / WebP 等,图片仅在本地处理与发送</span>
+        <input type="file" id="file-input" accept="image/*" hidden>
+      </div>
+      <div id="img-card" class="hidden">
+        <img id="img-preview" alt="预览">
+        <div id="img-info"></div>
+        <button class="btn ghost small" id="btn-img-remove">🗑️ 移除图片</button>
+      </div>
+      <div id="api-warn" class="warn hidden">
+        ⚠️ 尚未配置视觉大模型 API,图片反推无法使用。请先到「设置」页配置(支持智谱 GLM-4V、通义 Qwen-VL、GPT-4o、Gemini 等视觉模型)。
+      </div>
+
+      <h2>反推选项</h2>
+      <div class="form-grid">
+        <div>
+          <label>目标格式</label>
+          <select id="sel-rev-fmt">
+            <option value="mj">Midjourney</option>
+            <option value="sd">Stable Diffusion</option>
+            <option value="nl">自然语言通用</option>
+          </select>
+        </div>
+        <div>
+          <label>详细程度</label>
+          <select id="sel-rev-detail">
+            <option value="concise">简洁</option>
+            <option value="standard" selected>标准</option>
+            <option value="detailed">详细</option>
+          </select>
+        </div>
+        <div>
+          <label>输出语言</label>
+          <select id="sel-rev-lang">
+            <option value="both" selected>中英双语</option>
+            <option value="en">仅英文</option>
+            <option value="cn">仅中文</option>
+          </select>
+        </div>
+      </div>
+      <label class="checkbox"><input type="checkbox" id="chk-rev-neg" checked> 同时生成负面提示词(Stable Diffusion)</label>
+      <button class="btn primary big" id="btn-reverse">🔍 开始反推提示词</button>
+      <div class="hint" id="rev-status"></div>
+    </div>
+
+    <div class="panel">
+      <h2>反推结果</h2>
+      <div id="rev-empty" class="empty">上传一张图片并点击「开始反推」,<br>视觉模型分析后的提示词会显示在这里。</div>
+      <div id="rev-result" class="hidden">
+        <div class="pane-label">画面分析</div>
+        <div class="prompt-box cn" id="rev-analysis"></div>
+        <div class="pane-label">画幅估算</div>
+        <div class="hint" id="rev-ratio"></div>
+        <div class="pane-label">英文提示词</div>
+        <div class="prompt-box" id="rev-en"></div>
+        <div class="pane-label">中文对照</div>
+        <div class="prompt-box cn" id="rev-cn"></div>
+        <div id="rev-neg-wrap">
+          <div class="pane-label">负面提示词</div>
+          <div class="prompt-box neg" id="rev-neg"></div>
+        </div>
+        <div class="out-actions">
+          <button class="btn primary" id="btn-rev-copy">📋 复制结果</button>
+          <button class="btn ghost" id="btn-rev-save">⭐ 收藏</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 我的收藏 ================= -->
+<section id="view-library" class="view">
+  <div class="panel">
+    <h2>我的收藏</h2>
+    <div class="lib-toolbar">
+      <input type="text" id="lib-search" placeholder="🔍 搜索收藏内容…">
+      <button class="btn ghost" id="btn-lib-export">⬇️ 导出 JSON</button>
+      <button class="btn ghost danger" id="btn-lib-clear">🗑️ 清空全部</button>
+      <span id="lib-count"></span>
+    </div>
+    <div id="lib-list"></div>
+  </div>
+</section>
+
+<!-- ================= 设置 ================= -->
+<section id="view-settings" class="view">
+  <div class="grid2">
+    <div class="panel">
+      <h2>大模型 API 配置(用于图片反推 & AI 优化)</h2>
+      <label>服务商预设</label>
+      <select id="sel-preset">
+        <option value="zhipu">智谱 AI(GLM-4V,含免费模型,推荐入门)</option>
+        <option value="openai">OpenAI(GPT-4o 等)</option>
+        <option value="dashscope">阿里 DashScope(通义千问 Qwen-VL)</option>
+        <option value="moonshot">Moonshot Kimi(Vision)</option>
+        <option value="openrouter">OpenRouter(多模型聚合)</option>
+        <option value="custom">自定义 / 本地(如 Ollama、vLLM)</option>
+      </select>
+      <label>API Base URL</label>
+      <input type="text" id="inp-baseurl" placeholder="https://open.bigmodel.cn/api/paas/v4">
+      <label>API Key</label>
+      <input type="password" id="inp-apikey" placeholder="sk-...">
+      <label>模型名称(需支持视觉 vision)</label>
+      <input type="text" id="inp-model" placeholder="glm-4v-flash">
+      <div class="row">
+        <button class="btn primary" id="btn-save-cfg">💾 保存设置</button>
+        <button class="btn" id="btn-test">🔌 测试连接</button>
+      </div>
+      <div class="hint" id="test-result"></div>
+      <div class="hint">
+        🔒 API Key 仅保存在你自己浏览器的 localStorage 中,只会发送给你配置的 API 地址,不经过任何第三方服务器。<br>
+        ⚠️ 图片反推需要支持视觉(vision)的模型,例如:<b>glm-4v-flash / glm-4v-plus</b>(智谱)、<b>qwen-vl-max</b>(阿里)、<b>gpt-4o</b>(OpenAI)、<b>gemini-2.5-flash</b>(OpenRouter)。DeepSeek 官方 API 暂不支持视觉模型,纯文字对话模型无法完成图片反推。<br>
+        ℹ️ 浏览器直连要求 API 支持跨域(CORS);若遇到跨域报错,可改用本地代理或选择支持浏览器直连的服务商。
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn ghost danger" id="btn-wipe">🧨 清除所有本地数据</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>使用说明</h2>
+      <ol class="help-list">
+        <li><b>模板组装</b>:填写画面主体 → 勾选风格 / 光影 / 构图 / 色彩标签 → 右侧实时生成 Midjourney、Stable Diffusion、自然语言三种格式的提示词,一键复制。</li>
+        <li><b>图片反推</b>:上传任意图片 → 选择目标格式与详细程度 → 调用视觉大模型反推出可复现类似画面的提示词(需先在设置中配置 API)。</li>
+        <li><b>AI 优化</b>:在「模板组装」中点击「✨ AI 优化」,大模型会自动翻译中文主体、扩写细节并润色三种格式的提示词。</li>
+        <li><b>我的收藏</b>:收藏任意生成 / 反推结果,支持搜索、复制、导出 JSON。</li>
+        <li>本页面为纯前端单文件,双击即可在浏览器打开,无任何外部依赖与后台服务。</li>
+      </ol>
+      <h2>小贴士</h2>
+      <ol class="help-list">
+        <li>Midjourney 对英文逗号短语串最敏感,主体尽量用英文描述。</li>
+        <li>Stable Diffusion 建议把质量词(masterpiece、best quality)放在开头。</li>
+        <li>反推结果可与模板结果组合:先反推得到主体描述,再套用你喜欢的风格标签。</li>
+        <li>「--s」风格化:0–250 忠实原意,500–750 艺术感强,1000 极度发挥。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>PromptForge · AI 提示词工坊 — 纯前端单文件 · 数据仅保存在你的浏览器本地</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+/* ================= 数据字典 ================= */
+const STYLES = [
+  ["写实摄影","photorealistic, professional photography"],
+  ["电影感","cinematic, film still, movie scene"],
+  ["油画","oil painting"],
+  ["水彩","watercolor painting"],
+  ["动漫","anime style, vivid"],
+  ["赛博朋克","cyberpunk, neon-soaked"],
+  ["奇幻史诗","epic fantasy art"],
+  ["科幻","sci-fi, futuristic"],
+  ["像素风","pixel art"],
+  ["3D 渲染","3D render, octane render"],
+  ["极简主义","minimalist"],
+  ["印象派","impressionist painting"],
+  ["超现实","surrealism"],
+  ["国风水墨","Chinese ink painting, guofeng style"],
+  ["蒸汽朋克","steampunk"],
+  ["低多边形","low poly art"],
+  ["粘土定格","claymation, stop motion"],
+  ["复古胶片","vintage film photography"],
+  ["概念设计","concept art"],
+  ["扁平插画","flat illustration"],
+  ["哥特","gothic art"],
+  ["废土","post-apocalyptic"]
+];
+const LIGHT = [
+  ["柔和自然光","soft natural lighting"],
+  ["黄金时刻","golden hour"],
+  ["影棚布光","studio lighting"],
+  ["霓虹光","neon lighting"],
+  ["伦勃朗光","rembrandt lighting"],
+  ["轮廓光","rim lighting"],
+  ["体积光","volumetric lighting, god rays"],
+  ["烛光","candlelight"],
+  ["月光","moonlight"],
+  ["逆光剪影","backlit silhouette"],
+  ["硬光戏剧感","hard light, dramatic shadows"],
+  ["清晨柔光","soft morning light"]
+];
+const COMP = [
+  ["特写","close-up shot"],
+  ["中景","medium shot"],
+  ["全身","full body shot"],
+  ["广角","wide angle"],
+  ["俯视","top-down view"],
+  ["仰视","low angle view"],
+  ["对称构图","symmetrical composition"],
+  ["三分法","rule of thirds"],
+  ["中心构图","centered composition"],
+  ["浅景深","shallow depth of field, bokeh"],
+  ["微距","macro photography"],
+  ["航拍","aerial view"],
+  ["鱼眼","fisheye lens"],
+  ["过肩视角","over-the-shoulder view"]
+];
+const COLOR = [
+  ["暖色调","warm color palette"],
+  ["冷色调","cool color palette"],
+  ["黑白","black and white"],
+  ["高饱和","vibrant saturated colors"],
+  ["柔和粉彩","pastel colors"],
+  ["莫兰迪色","muted morandi tones"],
+  ["霓虹撞色","neon color clash"],
+  ["大地色","earth tones"],
+  ["青橙色调","teal and orange color grading"],
+  ["暗调氛围","low key, dark and moody"]
+];
+const QUALITY = ["masterpiece","best quality","8k","ultra detailed","intricate details","sharp focus","award winning","highly detailed"];
+const IDEAS = [
+  {cn:"一只穿着宇航服的橘猫漂浮在太空中,背景是蓝色地球", en:"an orange tabby cat wearing an astronaut suit floating in space, blue Earth in the background"},
+  {cn:"未来主义水上城市,飞行汽车穿梭于摩天楼之间,黄昏时分", en:"futuristic waterfront city, flying cars weaving between skyscrapers, at dusk"},
+  {cn:"雨中的东京街头,霓虹灯倒映在湿漉漉的路面上", en:"Tokyo street in the rain, neon signs reflecting on wet pavement"},
+  {cn:"一位白发老匠人在木工作坊里打磨木雕,温暖的灯光", en:"an elderly white-haired craftsman carving wood in his workshop, warm lantern light"},
+  {cn:"巨大的鲸鱼在云层间游动,阳光穿透云隙洒下", en:"a giant whale swimming through the clouds, sunlight breaking through the clouds"},
+  {cn:"赛博朋克女武士,机械义肢,雨夜霓虹街头", en:"cyberpunk female samurai with mechanical prosthetics, neon street on a rainy night"},
+  {cn:"玻璃温室里的神秘植物,散发着微光", en:"a mysterious glowing plant inside a glass greenhouse"},
+  {cn:"沙漠中的孤独灯塔,头顶是星空银河", en:"a lone lighthouse in the desert under a starry milky way"},
+  {cn:"中国传统水墨风格的山间隐居小屋", en:"a hermit cabin in the mountains, Chinese ink painting style"},
+  {cn:"微观世界:发光真菌组成的森林", en:"microscopic world: a forest of bioluminescent fungi"},
+  {cn:"蒸汽朋克飞鸟机器人,齿轮与黄铜细节", en:"a steampunk mechanical bird, intricate gears and brass details"},
+  {cn:"雪中红梅与古亭,极简留白构图", en:"red plum blossoms in snow beside an ancient pavilion, minimalist composition"}
+];
+const DEFAULT_NEG = "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, blurry";
+const PRESETS = {
+  zhipu:     {baseUrl:"https://open.bigmodel.cn/api/paas/v4", model:"glm-4v-flash"},
+  openai:    {baseUrl:"https://api.openai.com/v1", model:"gpt-4o"},
+  dashscope: {baseUrl:"https://dashscope.aliyuncs.com/compatible-mode/v1", model:"qwen-vl-max"},
+  moonshot:  {baseUrl:"https://api.moonshot.cn/v1", model:"moonshot-v1-8k-vision-preview"},
+  openrouter:{baseUrl:"https://openrouter.ai/api/v1", model:"google/gemini-2.5-flash"},
+  custom:    {baseUrl:"", model:""}
+};
+
+/* ================= 状态 ================= */
+const MAPS = {};
+const sel = {style:new Set(), light:new Set(), comp:new Set(), color:new Set(), quality:new Set()};
+let aiResult = null;        // {mj:{en,cn}, sd:{en,cn,negative}, nl:{en,cn}}
+let currentFmt = 'mj';
+let revImage = {dataUrl:null, w:0, h:0, name:''};
+let revLast = null;
+let library = [];
+
+function buildMaps(){
+  MAPS.style = Object.fromEntries(STYLES);
+  MAPS.light = Object.fromEntries(LIGHT);
+  MAPS.comp  = Object.fromEntries(COMP);
+  MAPS.color = Object.fromEntries(COLOR);
+}
+
+/* ================= 工具 ================= */
+function toast(msg, type){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(()=>{ t.className = 'toast'; }, 2800);
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+async function copyText(t){
+  try{
+    await navigator.clipboard.writeText(t);
+    toast('已复制到剪贴板 ✓');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制到剪贴板 ✓'); }
+    catch(err){ toast('复制失败,请手动选择复制','bad'); }
+    ta.remove();
+  }
+}
+function parseJSON(t){
+  try{ return JSON.parse(t); }catch(e){}
+  const m = t.match(/\{[\s\S]*\}/);
+  if(m){ try{ return JSON.parse(m[0]); }catch(e){} }
+  return null;
+}
+function fillSelect(id, opts, val){
+  $(id).innerHTML = opts.map(o => '<option value="'+o+'"'+(o===val?' selected':'')+'>'+o+'</option>').join('');
+}
+function estRatio(w, h){
+  if(!w || !h) return '1:1';
+  const r = w / h;
+  const table = [[1,'1:1'],[4/3,'4:3'],[3/2,'3:2'],[16/9,'16:9'],[2,'2:1'],[3/4,'3:4'],[2/3,'2:3'],[9/16,'9:16'],[1/2,'1:2']];
+  let best = table[0], bd = Infinity;
+  for(const [v, label] of table){
+    const d = Math.abs(r - v);
+    if(d < bd){ bd = d; best = [v, label]; }
+  }
+  return best[1];
+}
+
+/* ================= 设置存取 ================= */
+function getCfg(){
+  try{ return JSON.parse(localStorage.getItem('pf_settings')) || {}; }catch(e){ return {}; }
+}
+function setCfg(c){ localStorage.setItem('pf_settings', JSON.stringify(c)); }
+function cfgReady(){
+  const c = getCfg();
+  return !!(c.baseUrl && c.apiKey && c.model);
+}
+function loadSettingsUI(){
+  const c = getCfg();
+  $('#inp-baseurl').value = c.baseUrl || '';
+  $('#inp-apikey').value  = c.apiKey || '';
+  $('#inp-model').value   = c.model || '';
+}
+function updateApiHints(){
+  $('#api-warn').classList.toggle('hidden', cfgReady());
+}
+
+/* ================= LLM 调用 ================= */
+async function callLLM(messages, opts){
+  opts = opts || {};
+  const json = !!opts.json, timeout = opts.timeout || 180000;
+  const c = getCfg();
+  if(!c.baseUrl || !c.apiKey || !c.model) throw new Error('请先在「设置」中配置 API');
+  const doFetch = useJson => {
+    const body = {model:c.model, messages, temperature:0.7};
+    if(useJson) body.response_format = {type:'json_object'};
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>ctrl.abort(), timeout);
+    return fetch(c.baseUrl.replace(/\/+$/,'') + '/chat/completions', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.apiKey},
+      body:JSON.stringify(body),
+      signal:ctrl.signal
+    }).then(async res => {
+      clearTimeout(timer);
+      const text = await res.text();
+      if(!res.ok){
+        let msg = 'HTTP ' + res.status;
+        try{ const j = JSON.parse(text); msg = (j.error && j.error.message) || msg; }catch(e){}
+        const err = new Error(msg); err.status = res.status; throw err;
+      }
+      let data;
+      try{ data = JSON.parse(text); }catch(e){ throw new Error('API 返回了非 JSON 内容'); }
+      const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if(!content) throw new Error('API 返回内容为空');
+      return content;
+    }, err => {
+      clearTimeout(timer);
+      if(err && err.name === 'AbortError') throw new Error('请求超时,请重试或更换更快的模型');
+      throw new Error('网络错误:' + (err && err.message) + '(若为跨域限制,请确认该 API 支持浏览器直连)');
+    });
+  };
+  try{
+    return await doFetch(json);
+  }catch(e){
+    if(json && e.status >= 400 && e.status < 500){
+      return await doFetch(false); // 某些服务商不支持 response_format,降级重试
+    }
+    throw e;
+  }
+}
+
+/* ================= 模板组装 ================= */
+function renderChips(){
+  const conf = [['chips-style','style',STYLES],['chips-light','light',LIGHT],['chips-comp','comp',COMP],['chips-color','color',COLOR]];
+  for(const [elId, key, arr] of conf){
+    const box = $('#' + elId);
+    box.innerHTML = '';
+    for(const [cn, en] of arr){
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel[key].has(cn) ? ' on' : '');
+      b.textContent = cn;
+      b.title = cn + ' / ' + en;
+      b.onclick = () => {
+        if(sel[key].has(cn)) sel[key].delete(cn); else sel[key].add(cn);
+        b.classList.toggle('on');
+        renderOutputs();
+      };
+      box.appendChild(b);
+    }
+  }
+  const qbox = $('#chips-quality');
+  qbox.innerHTML = '';
+  for(const q of QUALITY){
+    const b = document.createElement('button');
+    b.className = 'chip' + (sel.quality.has(q) ? ' on' : '');
+    b.textContent = q;
+    b.onclick = () => {
+      if(sel.quality.has(q)) sel.quality.delete(q); else sel.quality.add(q);
+      b.classList.toggle('on');
+      renderOutputs();
+    };
+    qbox.appendChild(b);
+  }
+}
+
+function gather(){
+  return {
+    subject:  $('#inp-subject').value.trim(),
+    subjectEn:$('#inp-subject-en').value.trim(),
+    ar:       $('#sel-ar').value,
+    ver:      $('#sel-version').value,
+    stylize:  +$('#rng-stylize').value,
+    raw:      $('#chk-raw').checked,
+    neg:      $('#inp-negative').value.trim()
+  };
+}
+function joinEn(set, map){ return [...set].map(k => map[k]).filter(Boolean).join(', '); }
+function joinCn(set){ return [...set].join('、'); }
+
+function computeFormats(){
+  const g = gather();
+  const subj = g.subjectEn || g.subject;
+  if(!subj){
+    const ph = '(请先填写画面主体)';
+    return {mj:{en:ph,cn:ph}, sd:{en:ph,cn:ph,negative:g.neg || DEFAULT_NEG}, nl:{en:ph,cn:ph}};
+  }
+  const sEn = joinEn(sel.style, MAPS.style),   lEn = joinEn(sel.light, MAPS.light);
+  const cEn = joinEn(sel.comp, MAPS.comp),     colEn = joinEn(sel.color, MAPS.color);
+  const sCn = joinCn(sel.style), lCn = joinCn(sel.light);
+  const cCn = joinCn(sel.comp),  colCn = joinCn(sel.color);
+  const qEn = [...sel.quality].join(', ');
+
+  const mjBody = [subj, sEn, lEn, cEn, colEn, qEn].filter(Boolean).join(', ');
+  const verPart = g.ver === 'niji 6' ? '--niji 6' : '--v ' + g.ver;
+  const mj = mjBody + ' --ar ' + g.ar + ' ' + verPart + (g.raw ? ' --style raw' : '') + ' --s ' + g.stylize;
+
+  const sdPos = ['masterpiece, best quality', qEn, subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ');
+  const sdNeg = g.neg || DEFAULT_NEG;
+
+  const nlEn = [subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ') + '.';
+  const nlCn = [g.subject, sCn, lCn, cCn, colCn].filter(Boolean).join('、') + (g.subject ? '。' : '');
+
+  return {
+    mj:{en:mj, cn:nlCn},
+    sd:{en:sdPos, cn:nlCn, negative:sdNeg},
+    nl:{en:nlEn, cn:nlCn}
+  };
+}
+
+function renderOutputs(){
+  const data = aiResult || computeFormats();
+  $('#mj-en').textContent = data.mj.en;
+  $('#mj-cn').textContent = data.mj.cn;
+  $('#sd-en').textContent = data.sd.en;
+  $('#sd-neg').textContent = data.sd.negative || '';
+  $('#sd-cn').textContent = data.sd.cn;
+  $('#nl-en').textContent = data.nl.en;
+  $('#nl-cn').textContent = data.nl.cn;
+
+  const g = gather();
+  $('#mj-params').textContent = aiResult
+    ? '当前为 AI 优化结果,可直接复制使用。'
+    : '已内置参数:--ar ' + g.ar + ' · ' + (g.ver === 'niji 6' ? '--niji 6' : '--v ' + g.ver) + (g.raw ? ' · --style raw' : '') + ' · --s ' + g.stylize + '。可按需追加 --chaos 0–1000、--tile、--weird 等参数。';
+
+  const hasCn = /[\u4e00-\u9fa5]/.test(g.subject) && !g.subjectEn;
+  $('#cn-hint').classList.toggle('hidden', !hasCn);
+  $('#ai-badge').classList.toggle('hidden', !aiResult);
+  $('#btn-ai-clear').classList.toggle('hidden', !aiResult);
+}
+
+function activeText(){
+  const d = aiResult || computeFormats();
+  if(currentFmt === 'mj') return d.mj.en;
+  if(currentFmt === 'sd') return d.sd.en + '\n\nNegative prompt: ' + d.sd.negative;
+  return d.nl.en;
+}
+
+/* ================= AI 优化 ================= */
+async function aiPolish(){
+  if(!cfgReady()){
+    toast('请先在「设置」中配置 API','warn');
+    switchView('settings');
+    return;
+  }
+  const d = computeFormats();
+  let draft;
+  if(currentFmt === 'mj')      draft = '[目标格式:Midjourney]\n' + d.mj.en;
+  else if(currentFmt === 'sd') draft = '[目标格式:Stable Diffusion]\n正向:' + d.sd.en + '\n负面:' + d.sd.negative;
+  else                         draft = '[目标格式:自然语言]\n' + d.nl.en;
+
+  const sys = '你是资深 AI 绘画提示词工程师。用户给你一个提示词草稿和目标格式。请保留用户核心意图,大幅增强主体细节、光影、材质、构图与氛围描述;若草稿含中文,翻译成地道英文并融入提示词。严格按如下 JSON 输出(不要 markdown 代码块、不要多余文字):\n' +
+    '{"midjourney":{"en":"...","cn":"..."},"stable_diffusion":{"en":"...","cn":"...","negative":"..."},"natural_language":{"en":"...","cn":"..."}}';
+
+  const btn = $('#btn-ai-polish');
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '⏳ 优化中…';
+  try{
+    const txt = await callLLM([
+      {role:'system', content:sys},
+      {role:'user', content:draft}
+    ], {json:true});
+    const obj = parseJSON(txt);
+    if(!obj || !obj.midjourney || !obj.midjourney.en) throw new Error('AI 返回格式异常,请重试');
+    aiResult = {
+      mj:{en:obj.midjourney.en, cn:obj.midjourney.cn || ''},
+      sd:{en:(obj.stable_diffusion && obj.stable_diffusion.en) || obj.midjourney.en,
+          cn:(obj.stable_diffusion && obj.stable_diffusion.cn) || '',
+          negative:(obj.stable_diffusion && obj.stable_diffusion.negative) || d.sd.negative},
+      nl:{en:(obj.natural_language && obj.natural_language.en) || obj.midjourney.en,
+          cn:(obj.natural_language && obj.natural_language.cn) || ''}
+    };
+    renderOutputs();
+    toast('AI 优化完成 ✨');
+  }catch(e){
+    toast('优化失败:' + e.message, 'bad');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+/* ================= 图片反推 ================= */
+function handleFile(file){
+  if(!file) return;
+  if(!file.type || !file.type.startsWith('image/')){
+    toast('请选择图片文件(JPG / PNG / WebP 等)','warn');
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const maxDim = 1280;
+    const scale = Math.min(1, maxDim / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    const cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    revImage = {dataUrl:cv.toDataURL('image/jpeg', 0.85), w, h, name:file.name};
+    $('#img-preview').src = revImage.dataUrl;
+    $('#img-info').textContent = file.name + ' · ' + w + '×' + h + ' · 估算画幅 ' + estRatio(w, h) + '(上传前已自动压缩至长边 1280)';
+    $('#img-card').classList.remove('hidden');
+    $('#dropzone').classList.add('hidden');
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => {
+    toast('图片读取失败,请换一张图片','bad');
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+
+function revSystemPrompt(){
+  const fmt = $('#sel-rev-fmt').value;
+  const detail = $('#sel-rev-detail').value;
+  const needNeg = $('#chk-rev-neg').checked;
+  const detailDesc = {
+    concise:'简洁,只保留最关键的描述',
+    standard:'结构完整,描述适度',
+    detailed:'非常详细,充分展开细节、光影、材质、氛围与风格'
+  }[detail];
+  const fmtDesc = {
+    mj:'Midjourney 格式:英文为逗号分隔的短语串,按「主体→细节→环境→光影→风格→质量词」组织,结尾附 --ar 参数建议',
+    sd:'Stable Diffusion 格式:正向提示词为逗号分隔短语串,质量词放开头;另给负面提示词',
+    nl:'自然语言格式:流畅完整的英文描述段落'
+  }[fmt];
+  return '你是资深 AI 绘画提示词工程师,擅长「图片反推提示词」。请仔细观察用户提供的图片,反推出能让文生图模型还原类似画面的提示词。要求:' + detailDesc + ';目标格式:' + fmtDesc + '。严格按以下 JSON 输出(不要 markdown 代码块、不要多余文字):\n' +
+    '{"analysis":"一句话概括画面主体与氛围(中文)","prompt_en":"英文提示词","prompt_cn":"对应中文翻译","negative_prompt":"英文负面提示词' + (needNeg ? '' : ',若不需要可留空字符串') + '"}\n' +
+    '注意:prompt_en 必须基于图片中真实存在的内容,不要编造图片中没有的元素。';
+}
+
+async function doReverse(){
+  if(!revImage.dataUrl){
+    toast('请先上传一张图片','warn');
+    return;
+  }
+  if(!cfgReady()){
+    updateApiHints();
+    toast('请先到「设置」页配置视觉模型 API','bad');
+    return;
+  }
+  const btn = $('#btn-reverse');
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '⏳ 反推中,请稍候…';
+  $('#rev-status').textContent = '正在调用视觉模型分析图片…';
+  try{
+    const txt = await callLLM([
+      {role:'system', content:revSystemPrompt()},
+      {role:'user', content:[
+        {type:'text', text:'请按系统要求反推这张图片的提示词。'},
+        {type:'image_url', image_url:{url:revImage.dataUrl}}
+      ]}
+    ], {json:true});
+    const obj = parseJSON(txt);
+    if(!obj || !obj.prompt_en) throw new Error('AI 返回格式异常,请重试或更换视觉模型');
+    revLast = obj;
+    renderReverseResult(obj);
+    $('#rev-status').textContent = '';
+    toast('反推完成 ✨');
+  }catch(e){
+    $('#rev-status').textContent = '';
+    toast('反推失败:' + e.message, 'bad');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+function renderReverseResult(o){
+  $('#rev-empty').classList.add('hidden');
+  $('#rev-result').classList.remove('hidden');
+  $('#rev-analysis').textContent = o.analysis || '—';
+  const ratio = estRatio(revImage.w, revImage.h);
+  $('#rev-ratio').textContent = '图片尺寸 ' + revImage.w + '×' + revImage.h + ',估算画幅约 ' + ratio + '(生成时可直接使用 --ar ' + ratio + ')';
+  let en = o.prompt_en || '';
+  if($('#sel-rev-fmt').value === 'mj' && en) en += ' --ar ' + ratio;
+  $('#rev-en').textContent = en;
+  $('#rev-cn').textContent = o.prompt_cn || '';
+  const negWrap = $('#rev-neg-wrap');
+  if($('#chk-rev-neg').checked && o.negative_prompt){
+    negWrap.classList.remove('hidden');
+    $('#rev-neg').textContent = o.negative_prompt;
+  }else{
+    negWrap.classList.add('hidden');
+  }
+}
+
+function revCopyText(){
+  if(!revLast) return '';
+  const parts = [];
+  if(revLast.prompt_en){
+    let en = revLast.prompt_en;
+    if($('#sel-rev-fmt').value === 'mj') en += ' --ar ' + estRatio(revImage.w, revImage.h);
+    parts.push(en);
+  }
+  if(revLast.prompt_cn) parts.push('中文参考:' + revLast.prompt_cn);
+  if($('#chk-rev-neg').checked && revLast.negative_prompt) parts.push('Negative prompt: ' + revLast.negative_prompt);
+  return parts.join('\n\n');
+}
+
+/* ================= 收藏 ================= */
+function loadLib(){
+  try{ library = JSON.parse(localStorage.getItem('pf_library')) || []; }catch(e){ library = []; }
+}
+function saveLib(){ localStorage.setItem('pf_library', JSON.stringify(library)); }
+function addToLib(content, source, format){
+  if(!content || content.indexOf('(请先') === 0){
+    toast('没有可收藏的内容','warn');
+    return;
+  }
+  library.unshift({
+    id: Date.now() + '' + Math.random().toString(36).slice(2, 6),
+    title: content.replace(/\s+/g, ' ').slice(0, 40),
+    source, format, content,
+    createdAt: new Date().toLocaleString('zh-CN', {hour12:false})
+  });
+  saveLib();
+  renderLib();
+  toast('已加入收藏 ⭐');
+}
+function renderLib(){
+  const q = ($('#lib-search').value || '').toLowerCase();
+  const list = $('#lib-list');
+  list.innerHTML = '';
+  const items = library.filter(it => !q || (it.content || '').toLowerCase().includes(q) || (it.title || '').toLowerCase().includes(q));
+  $('#lib-count').textContent = library.length ? ('共 ' + library.length + ' 条' + (q ? ',匹配 ' + items.length + ' 条' : '')) : '';
+  if(!items.length){
+    list.innerHTML = '<div class="empty">暂无收藏内容。在「模板组装」或「图片反推」中点击「⭐ 收藏」即可保存。</div>';
+    return;
+  }
+  for(const it of items){
+    const card = document.createElement('div');
+    card.className = 'lib-card';
+    const badge = it.source === 'reverse'
+      ? '<span class="tag tag-rev">图片反推</span>'
+      : '<span class="tag tag-tpl">模板组装</span>';
+    card.innerHTML =
+      '<div class="lib-head">' + badge +
+      '<span class="lib-fmt">' + escapeHtml(it.format || '') + '</span>' +
+      '<span class="lib-date">' + escapeHtml(it.createdAt || '') + '</span></div>' +
+      '<div class="lib-content">' + escapeHtml(it.content) + '</div>' +
+      '<div class="lib-actions">' +
+      '<button class="btn ghost small" data-act="copy">📋 复制</button>' +
+      '<button class="btn ghost small danger" data-act="del">🗑️ 删除</button></div>';
+    card.querySelector('[data-act=copy]').onclick = () => copyText(it.content);
+    card.querySelector('[data-act=del]').onclick = () => {
+      if(confirm('确定删除这条收藏?')){
+        library = library.filter(x => x.id !== it.id);
+        saveLib();
+        renderLib();
+        toast('已删除');
+      }
+    };
+    list.appendChild(card);
+  }
+}
+
+/* ================= 导航 / 视图 ================= */
+function switchView(name){
+  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $('#view-' + name).classList.add('active');
+  if(name === 'library') renderLib();
+  if(name === 'reverse') updateApiHints();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents(){
+  // 导航
+  $$('.nav-btn').forEach(b => b.onclick = () => switchView(b.dataset.view));
+
+  // 输出格式 tab
+  $$('.out-tab').forEach(t => t.onclick = () => {
+    $$('.out-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    currentFmt = t.dataset.fmt;
+    $$('.pane').forEach(p => p.classList.remove('active'));
+    $('#pane-' + currentFmt).classList.add('active');
+  });
+
+  // 表单联动
+  ['#inp-subject','#inp-subject-en','#sel-ar','#sel-version','#chk-raw','#inp-negative'].forEach(s => {
+    $(s).addEventListener('input', renderOutputs);
+    $(s).addEventListener('change', renderOutputs);
+  });
+  $('#rng-stylize').addEventListener('input', e => {
+    $('#stylize-val').textContent = e.target.value;
+    renderOutputs();
+  });
+
+  // 随机灵感
+  $('#btn-random').onclick = () => {
+    const idea = IDEAS[Math.floor(Math.random() * IDEAS.length)];
+    $('#inp-subject').value = idea.cn;
+    $('#inp-subject-en').value = idea.en;
+    const pick = new Set();
+    while(pick.size < 2) pick.add(STYLES[Math.floor(Math.random() * STYLES.length)][0]);
+    sel.style = pick;
+    renderChips();
+    renderOutputs();
+    toast('已填入随机灵感 🎲');
+  };
+
+  // 清空
+  $('#btn-clear').onclick = () => {
+    $('#inp-subject').value = '';
+    $('#inp-subject-en').value = '';
+    $('#inp-negative').value = '';
+    for(const k of Object.keys(sel)) sel[k].clear();
+    aiResult = null;
+    renderChips();
+    renderOutputs();
+    toast('已清空');
+  };
+
+  // 复制 / AI 优化 / 收藏
+  $('#btn-copy').onclick = () => copyText(activeText());
+  $('#btn-ai-polish').onclick = aiPolish;
+  $('#btn-ai-clear').onclick = () => { aiResult = null; renderOutputs(); toast('已恢复模板结果'); };
+  $('#btn-save-lib').onclick = () => {
+    const d = aiResult || computeFormats();
+    const fmtName = {mj:'Midjourney', sd:'Stable Diffusion', nl:'自然语言'}[currentFmt];
+    const piece = currentFmt === 'mj' ? d.mj.en
+      : currentFmt === 'sd' ? '正向:' + d.sd.en + '\n负面:' + d.sd.negative
+      : d.nl.en;
+    addToLib(piece, 'template', fmtName);
+  };
+
+  // 反推:上传
+  const dz = $('#dropzone'), fi = $('#file-input');
+  dz.onclick = () => fi.click();
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag');
+    if(e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fi.addEventListener('change', () => {
+    if(fi.files && fi.files[0]) handleFile(fi.files[0]);
+    fi.value = '';
+  });
+  $('#btn-img-remove').onclick = () => {
+    revImage = {dataUrl:null, w:0, h:0, name:''};
+    $('#img-card').classList.add('hidden');
+    $('#dropzone').classList.remove('hidden');
+  };
+  $('#btn-reverse').onclick = doReverse;
+  $('#btn-rev-copy').onclick = () => {
+    const t = revCopyText();
+    if(t) copyText(t); else toast('暂无结果','warn');
+  };
+  $('#btn-rev-save').onclick = () => {
+    const t = revCopyText();
+    if(!t) return toast('暂无结果','warn');
+    const fmtName = {mj:'Midjourney', sd:'Stable Diffusion', nl:'自然语言'}[$('#sel-rev-fmt').value];
+    addToLib(t, 'reverse', fmtName);
+  };
+
+  // 收藏页
+  $('#lib-search').addEventListener('input', renderLib);
+  $('#btn-lib-export').onclick = () => {
+    if(!library.length) return toast('暂无收藏','warn');
+    const blob = new Blob([JSON.stringify(library, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'promptforge-收藏.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('已导出 JSON');
+  };
+  $('#btn-lib-clear').onclick = () => {
+    if(!library.length) return toast('暂无收藏','warn');
+    if(confirm('确定清空全部收藏?此操作不可恢复。')){
+      library = [];
+      saveLib();
+      renderLib();
+      toast('已清空');
+    }
+  };
+
+  // 设置页
+  $('#sel-preset').onchange = () => {
+    const p = PRESETS[$('#sel-preset').value];
+    if(!p) return;
+    if(p.baseUrl) $('#inp-baseurl').value = p.baseUrl;
+    if(p.model) $('#inp-model').value = p.model;
+  };
+  $('#btn-save-cfg').onclick = () => {
+    setCfg({
+      baseUrl: $('#inp-baseurl').value.trim(),
+      apiKey:  $('#inp-apikey').value.trim(),
+      model:   $('#inp-model').value.trim()
+    });
+    updateApiHints();
+    toast('设置已保存 ✓');
+  };
+  $('#btn-test').onclick = async () => {
+    const el = $('#test-result');
+    if(!cfgReady()){
+      el.className = 'hint bad';
+      el.textContent = '✗ 请先填写 Base URL、API Key 与模型名称';
+      return;
+    }
+    el.className = 'hint';
+    el.textContent = '⏳ 测试中…';
+    try{
+      const r = await callLLM([{role:'user', content:'请只回复两个字:成功'}], {timeout:30000});
+      el.className = 'hint ok';
+      el.textContent = '✓ 连接成功!模型回复:' + r.slice(0, 60);
+    }catch(e){
+      el.className = 'hint bad';
+      el.textContent = '✗ ' + e.message;
+    }
+  };
+  $('#btn-wipe').onclick = () => {
+    if(confirm('将清除所有本地数据(API 设置与收藏),确定?')){
+      localStorage.removeItem('pf_settings');
+      localStorage.removeItem('pf_library');
+      library = [];
+      loadSettingsUI();
+      renderLib();
+      updateApiHints();
+      toast('已清除所有本地数据');
+    }
+  };
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  buildMaps();
+  renderChips();
+  fillSelect('#sel-ar', ['1:1','4:3','3:2','16:9','2:1','3:4','2:3','9:16'], '16:9');
+  fillSelect('#sel-version', ['7','6.1','6','niji 6','5.2'], '7');
+  loadSettingsUI();
+  loadLib();
+  bindEvents();
+  renderOutputs();
+  renderLib();
+  updateApiHints();
+}
+init();
+</script>
+</body>
+</html>
