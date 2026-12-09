@@ -496,7 +496,7 @@ footer{
       <div class="hint" id="test-result"></div>
       <div class="hint">
         🔒 API Key 仅保存在你自己浏览器的 localStorage 中,只会发送给你配置的 API 地址,不经过任何第三方服务器。<br>
-        ⚠️ 图片反推需要支持视觉(vision)的模型,例如:<b>glm-4v-flash / glm-4v-plus</b>(智谱)、<b>qwen-vl-max</b>(阿里)、<b>gpt-4o</b>(OpenAI)、<b>gemini-2.5-flash</b>(OpenRouter)。DeepSeek 官方 API 暂不支持视觉模型,纯文字对话模型无法完成图片反推。<br>
+        ⚠️ 图片反推需要支持视觉(vision)的模型,例如:<b>glm-4v-flash / glm-4v-plus</b>(智谱)、<b>qwen3-vl-plus</b>(阿里)、<b>gpt-4o</b>(OpenAI)、<b>gemini-2.5-flash</b>(OpenRouter)。DeepSeek 官方 API 暂不支持视觉模型,纯文字对话模型无法完成图片反推。<br>
         ℹ️ 浏览器直连要求 API 支持跨域(CORS);若遇到跨域报错,可改用本地代理或选择支持浏览器直连的服务商。
       </div>
       <div class="row" style="margin-top:18px">
@@ -769,7 +769,7 @@ const DEFAULT_NEG = "lowres, bad anatomy, bad hands, text, error, missing finger
 const PRESETS = {
   zhipu:     {baseUrl:"https://open.bigmodel.cn/api/paas/v4", model:"glm-4v-flash"},
   openai:    {baseUrl:"https://api.openai.com/v1", model:"gpt-4o"},
-  dashscope: {baseUrl:"https://dashscope.aliyuncs.com/compatible-mode/v1", model:"qwen-vl-max"},
+  dashscope: {baseUrl:"https://dashscope.aliyuncs.com/compatible-mode/v1", model:"qwen3-vl-plus"},
   moonshot:  {baseUrl:"https://api.moonshot.cn/v1", model:"moonshot-v1-8k-vision-preview"},
   openrouter:{baseUrl:"https://openrouter.ai/api/v1", model:"google/gemini-2.5-flash"},
   custom:    {baseUrl:"", model:""}
