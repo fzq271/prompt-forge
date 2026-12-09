@@ -1846,6 +1846,27 @@ function bindEvents(){
   };
 }
 
+/* ================= 链接预填(#cfg=base64url JSON) ================= */
+function applyHashCfg(){
+  const m = location.hash.match(/#cfg=([A-Za-z0-9\-_]+)/);
+  if(!m) return;
+  try{
+    let b64 = m[1].replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+    const c = getCfg();
+    if(o.baseUrl) c.baseUrl = o.baseUrl;
+    if(o.model)   c.model   = o.model;
+    setCfg(c);
+    if(o.preset && PRESETS[o.preset]) $('#sel-preset').value = o.preset;
+    loadSettingsUI();
+    updateApiHints();
+    toast('链接已预填 Base URL / 模型 ✓(点「保存设置」确认)');
+  }catch(e){ /* 链接格式不对则忽略 */ }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
 /* ================= 初始化 ================= */
 function init(){
   buildMaps();
@@ -1853,6 +1874,7 @@ function init(){
   fillSelect('#sel-ar', ['1:1','4:3','3:2','16:9','2:1','3:4','2:3','9:16'], '16:9');
   fillSelect('#sel-version', ['7','6.1','6','niji 6','5.2'], '7');
   loadSettingsUI();
+  applyHashCfg();
   loadLib();
   loadBatchUI();
   loadEmailUI();
