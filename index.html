@@ -8,15 +8,15 @@
 :root{
   --bg:#0b0e14; --panel:#131722; --panel2:#0d1119; --border:#232b3d;
   --text:#e6e9f0; --muted:#8a93a6;
-  --accent:#7c5cff; --accent2:#22d3ee;
+  --accent:#c9a84c; --accent2:#8b5cf6;
   --good:#34d399; --warn:#fbbf24; --bad:#f87171;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
   background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.14), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(1200px 600px at 80% -10%, rgba(201,168,76,.13), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(139,92,246,.10), transparent 60%),
     var(--bg);
   color:var(--text);
   font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
@@ -38,7 +38,7 @@ header{
   display:inline-flex;align-items:center;justify-content:center;
   width:32px;height:32px;border-radius:9px;font-size:17px;color:#fff;
   background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 4px 14px rgba(124,92,255,.4);
+  box-shadow:0 4px 14px rgba(201,168,76,.35);
 }
 .logo-sub{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:2px}
 nav{display:flex;gap:8px;flex-wrap:wrap}
@@ -95,6 +95,36 @@ textarea{resize:vertical;min-height:44px}
   border-color:transparent;color:#fff;
 }
 .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+/* ---------- 折叠参考选项(默认隐藏,点击才展开) ---------- */
+.opt-toggle{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:10px 0 6px;padding:9px 14px;border-radius:10px;cursor:pointer;text-align:left;
+  border:1px dashed var(--border);background:transparent;color:var(--muted);
+  font-size:13.5px;transition:all .15s;
+}
+.opt-toggle:hover{color:var(--accent);border-color:var(--accent)}
+.opt-toggle.open{color:var(--accent);border-color:var(--accent);border-style:solid;background:rgba(201,168,76,.07)}
+.opt-toggle .arr{font-size:12px;transition:transform .18s;color:var(--muted)}
+.opt-toggle.open .arr{transform:rotate(90deg);color:var(--accent)}
+.opt-body{display:none}
+.opt-body.open{display:block;animation:fadeIn .22s ease}
+.opt-body .form-grid{margin-bottom:6px}
+.h2row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.h2row h2{margin-right:auto}
+
+/* ---------- 人物选项组 ---------- */
+.sub-label{font-size:12.5px;color:var(--muted);margin:12px 0 2px}
+.opt-custom input{width:100%;margin-top:6px}
+.more-toggle{
+  margin-top:8px;padding:0;background:none;border:none;cursor:pointer;
+  font-size:12px;color:var(--muted);transition:color .15s;text-align:left;
+}
+.more-toggle:hover,.more-toggle.open{color:var(--accent)}
+.more-chips{display:none;margin-top:6px}
+.more-chips.open{display:flex;animation:fadeIn .22s ease}
+.opt-group.fem-dim{opacity:.38;pointer-events:none}
+.opt-group.fem-dim .opt-toggle{border-style:dashed}
 
 /* ---------- buttons ---------- */
 .btn{
@@ -160,7 +190,7 @@ textarea{resize:vertical;min-height:44px}
 }
 .hidden{display:none!important}
 
-/* ---------- batch & themes ---------- */
+/* ---------- batch ---------- */
 .batch-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 .bcard{
   background:var(--panel2);border:1px solid var(--border);border-radius:12px;
@@ -178,13 +208,6 @@ textarea{resize:vertical;min-height:44px}
 .bcard .pane-label{margin:6px 0 4px}
 .bcard .prompt-box{font-size:12px;padding:9px 11px;min-height:0}
 .bcard-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.theme-row{
-  display:flex;gap:8px;align-items:center;margin:6px 0;padding:8px 10px;
-  border:1px solid var(--border);border-radius:9px;background:var(--panel2);
-  flex-wrap:wrap;
-}
-.theme-row .t-name{flex:1;min-width:120px;font-size:13.5px;font-weight:600}
-.theme-row .t-count{font-size:12px;color:var(--muted)}
 
 /* ---------- dropzone ---------- */
 .dropzone{
@@ -253,10 +276,10 @@ footer{
   <div class="logo">
     <span class="logo-mark">✦</span>
     PromptForge
-    <span class="logo-sub">AI 提示词工坊 · 绘画提示词生成 & 图片反推</span>
+    <span class="logo-sub">AI 提示词工坊 · 人物提示词生成 & 图片反推</span>
   </div>
   <nav>
-    <button class="nav-btn active" data-view="assemble">🧩 模板组装</button>
+    <button class="nav-btn active" data-view="assemble">👤 人物组装</button>
     <button class="nav-btn" data-view="reverse">🖼️ 图片反推</button>
     <button class="nav-btn" data-view="library">⭐ 我的收藏</button>
     <button class="nav-btn" data-view="settings">⚙️ 设置</button>
@@ -266,57 +289,43 @@ footer{
 
 <main>
 
-<!-- ================= 模板组装 ================= -->
+<!-- ================= 人物组装 ================= -->
 <section id="view-assemble" class="view active">
   <div class="grid2">
     <div class="panel">
-      <h2>描述你的画面</h2>
-      <label>画面主体 <span class="req">*</span>(支持中英文,英文效果更佳)</label>
-      <textarea id="inp-subject" rows="2" placeholder="例如:一只穿着宇航服的橘猫漂浮在太空中"></textarea>
-      <label>英文主体(选填,填写后生成效果更佳)</label>
-      <input type="text" id="inp-subject-en" placeholder="an orange tabby cat in an astronaut suit floating in space">
-      <label>灵感主题(自定义主题,猫 / 驴子 / 自行车…)</label>
-      <div class="row" style="align-items:center;gap:8px">
-        <select id="sel-theme-asm" style="flex:1"><option value="">🎲 不限(通用灵感)</option></select>
-        <button class="btn ghost" id="btn-theme-new" title="新建自定义主题">➕ 新建主题</button>
+      <div class="h2row">
+        <h2>人物选项</h2>
+        <button class="btn ghost small" id="btn-opts-all">全部展开</button>
       </div>
       <div class="row">
-        <button class="btn ghost" id="btn-random">🎲 随机灵感</button>
+        <button class="btn primary" id="btn-random">🎲 随机人物</button>
         <button class="btn ghost" id="btn-clear">🧹 清空重来</button>
       </div>
-
-      <h2>选择风格与氛围(可多选)</h2>
-      <div class="group-label">艺术风格</div>
-      <div class="chips" id="chips-style"></div>
-      <div class="group-label">光影</div>
-      <div class="chips" id="chips-light"></div>
-      <div class="group-label">构图视角</div>
-      <div class="chips" id="chips-comp"></div>
-      <div class="group-label">色彩</div>
-      <div class="chips" id="chips-color"></div>
-      <div class="group-label">质量增强词(偏 Stable Diffusion / Midjourney)</div>
-      <div class="chips" id="chips-quality"></div>
-
-      <h2>参数与负面提示词</h2>
-      <div class="form-grid">
-        <div>
-          <label>画幅比例(--ar)</label>
-          <select id="sel-ar"></select>
+      <div class="hint">💡 点开分类勾选标签即可拼装人物;也可直接按「随机人物」,自动从隐藏参考池中混出一套完整人物(自动区分男女、有发型就不挑帽子、男性不挑胸部相关项)。</div>
+      <div class="hint">每个分类都内置隐藏参考项(供随机生成);支持自定义的分类可在分类底部手动补充。</div>
+      <div id="char-groups"></div>
+      <button type="button" class="opt-toggle" data-opt="g-params"><span>⚙️ 参数与负面提示词(画幅 · 版本 · 风格化 · 负面词)</span><span class="arr">▸</span></button>
+      <div class="opt-body" id="opt-g-params">
+        <div class="form-grid">
+          <div>
+            <label>画幅比例(--ar)</label>
+            <select id="sel-ar"></select>
+          </div>
+          <div>
+            <label>Midjourney 版本</label>
+            <select id="sel-version"></select>
+          </div>
+          <div>
+            <label>风格化强度 --s(<span id="stylize-val">100</span>)</label>
+            <input type="range" id="rng-stylize" min="0" max="1000" step="50" value="100" style="width:100%">
+          </div>
+          <div>
+            <label class="checkbox" style="margin-top:26px"><input type="checkbox" id="chk-raw"> 追加 --style raw</label>
+          </div>
         </div>
-        <div>
-          <label>Midjourney 版本</label>
-          <select id="sel-version"></select>
-        </div>
-        <div>
-          <label>风格化强度 --s(<span id="stylize-val">100</span>)</label>
-          <input type="range" id="rng-stylize" min="0" max="1000" step="50" value="100" style="width:100%">
-        </div>
-        <div>
-          <label class="checkbox" style="margin-top:26px"><input type="checkbox" id="chk-raw"> 追加 --style raw</label>
-        </div>
+        <label>负面提示词(Stable Diffusion 用,留空使用内置默认)</label>
+        <textarea id="inp-negative" rows="2" placeholder="留空则使用内置默认负面词"></textarea>
       </div>
-      <label>负面提示词(Stable Diffusion 用,留空使用内置默认)</label>
-      <textarea id="inp-negative" rows="2" placeholder="留空则使用内置默认负面词"></textarea>
     </div>
 
     <div class="panel output-panel">
@@ -387,34 +396,36 @@ footer{
         ⚠️ 尚未配置视觉大模型 API,图片反推无法使用。请先到「设置」页配置(支持智谱 GLM-4V、通义 Qwen-VL、GPT-4o、Gemini 等视觉模型)。
       </div>
 
-      <h2>反推选项</h2>
-      <div class="form-grid">
-        <div>
-          <label>目标格式</label>
-          <select id="sel-rev-fmt">
-            <option value="mj">Midjourney</option>
-            <option value="sd">Stable Diffusion</option>
-            <option value="nl">自然语言通用</option>
-          </select>
+      <button type="button" class="opt-toggle" data-opt="g-rev"><span>🎛 反推选项(格式 · 详细度 · 语言 · 负面词)</span><span class="arr">▸</span></button>
+      <div class="opt-body" id="opt-g-rev">
+        <div class="form-grid">
+          <div>
+            <label>目标格式</label>
+            <select id="sel-rev-fmt">
+              <option value="mj">Midjourney</option>
+              <option value="sd">Stable Diffusion</option>
+              <option value="nl">自然语言通用</option>
+            </select>
+          </div>
+          <div>
+            <label>详细程度</label>
+            <select id="sel-rev-detail">
+              <option value="concise">简洁</option>
+              <option value="standard" selected>标准</option>
+              <option value="detailed">详细</option>
+            </select>
+          </div>
+          <div>
+            <label>输出语言</label>
+            <select id="sel-rev-lang">
+              <option value="both" selected>中英双语</option>
+              <option value="en">仅英文</option>
+              <option value="cn">仅中文</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label>详细程度</label>
-          <select id="sel-rev-detail">
-            <option value="concise">简洁</option>
-            <option value="standard" selected>标准</option>
-            <option value="detailed">详细</option>
-          </select>
-        </div>
-        <div>
-          <label>输出语言</label>
-          <select id="sel-rev-lang">
-            <option value="both" selected>中英双语</option>
-            <option value="en">仅英文</option>
-            <option value="cn">仅中文</option>
-          </select>
-        </div>
+        <label class="checkbox"><input type="checkbox" id="chk-rev-neg" checked> 同时生成负面提示词(Stable Diffusion)</label>
       </div>
-      <label class="checkbox"><input type="checkbox" id="chk-rev-neg" checked> 同时生成负面提示词(Stable Diffusion)</label>
       <button class="btn primary big" id="btn-reverse">🔍 开始反推提示词</button>
       <div class="hint" id="rev-status"></div>
     </div>
@@ -495,9 +506,9 @@ footer{
     <div class="panel">
       <h2>使用说明</h2>
       <ol class="help-list">
-        <li><b>模板组装</b>:填写画面主体 → 勾选风格 / 光影 / 构图 / 色彩标签 → 右侧实时生成 Midjourney、Stable Diffusion、自然语言三种格式的提示词,一键复制。</li>
+        <li><b>人物组装</b>:勾选发型 / 身材 / 穿搭 / 场景等标签拼装人物 → 右侧实时生成 Midjourney、Stable Diffusion、自然语言三种格式的提示词,一键复制。也可直接点「🎲 随机人物」自动混出一套完整人物。</li>
         <li><b>图片反推</b>:上传任意图片 → 选择目标格式与详细程度 → 调用视觉大模型反推出可复现类似画面的提示词(需先在设置中配置 API)。</li>
-        <li><b>AI 优化</b>:在「模板组装」中点击「✨ AI 优化」,大模型会自动翻译中文主体、扩写细节并润色三种格式的提示词。</li>
+        <li><b>AI 优化</b>:在「人物组装」中点击「✨ AI 优化」,大模型会自动扩写细节并润色三种格式的提示词。</li>
         <li><b>我的收藏</b>:收藏任意生成 / 反推结果,支持搜索、复制、导出 JSON。</li>
         <li>本页面为纯前端单文件,双击即可在浏览器打开,无任何外部依赖与后台服务。</li>
       </ol>
@@ -505,9 +516,29 @@ footer{
       <ol class="help-list">
         <li>Midjourney 对英文逗号短语串最敏感,主体尽量用英文描述。</li>
         <li>Stable Diffusion 建议把质量词(masterpiece、best quality)放在开头。</li>
-        <li>反推结果可与模板结果组合:先反推得到主体描述,再套用你喜欢的风格标签。</li>
+        <li>反推结果可与人物标签组合:先反推得到描述,再套用你喜欢的风格标签。</li>
         <li>「--s」风格化:0–250 忠实原意,500–750 艺术感强,1000 极度发挥。</li>
       </ol>
+    </div>
+    <div class="panel">
+      <h2>邮件设置(用于批量生成「发送到邮箱」)</h2>
+      <label>接收邮箱地址</label>
+      <input type="email" id="inp-mail-to" placeholder="例如 you@example.com">
+      <div class="hint">默认点「📧 发送到邮箱」会拉起你电脑上的邮件客户端并填好全部内容(免注册,在邮件里点发送即可)。想要后台全自动直投收件箱,可在 emailjs.com 免费注册后把下面三个 ID 填进来。</div>
+      <div class="form-grid">
+        <div>
+          <label>EmailJS Service ID</label>
+          <input type="text" id="inp-ejs-service" placeholder="如 service_xxxxxxx">
+        </div>
+        <div>
+          <label>EmailJS Template ID</label>
+          <input type="text" id="inp-ejs-template" placeholder="如 template_xxxxxxx">
+        </div>
+      </div>
+      <label>EmailJS Public Key</label>
+      <input type="text" id="inp-ejs-pubkey" placeholder="如 a1B2c3D4e5F6g7H8i">
+      <div class="hint">EmailJS 模板变量:收件人 = <b>{{to_email}}</b>,主题 = <b>{{subject}}</b>,正文 = <b>{{content}}</b>。不配置或发送失败时,自动回退为拉起邮件客户端。</div>
+      <div class="row"><button class="btn primary" id="btn-mail-save">💾 保存邮件设置</button></div>
     </div>
   </div>
 </section>
@@ -517,55 +548,60 @@ footer{
   <div class="grid2">
     <div class="panel">
       <h2>批量设置(量大管饱)</h2>
-      <label>主题池(先在下方「主题管理」里自由创建)</label>
-      <select id="sel-theme-batch"><option value="">🎲 不限(通用灵感)</option></select>
-      <div class="form-grid">
-        <div>
-          <label>一次生成数量(1–50)</label>
-          <input type="number" id="inp-batch-count" min="1" max="50" value="10">
+      <div class="hint">按规则批量拼装人物提示词:每张卡片从隐藏参考池随机混搭,自动区分男女、有发型不挑帽子、男性不挑胸部相关项;也可沿用「人物组装」当前的设置。</div>
+      <label>一次生成数量(1–50)</label>
+      <input type="number" id="inp-batch-count" min="1" max="50" value="10">
+      <button type="button" class="opt-toggle" data-opt="g-batch"><span>⚙️ 更多选项(人物来源 · 输出格式 · 语言 · 沿用标签)</span><span class="arr">▸</span></button>
+      <div class="opt-body" id="opt-g-batch">
+        <div class="form-grid">
+          <div>
+            <label>人物来源</label>
+            <select id="sel-batch-subj">
+              <option value="random">随机人物(推荐)</option>
+              <option value="current">沿用「人物组装」当前的人物设置</option>
+            </select>
+          </div>
+          <div>
+            <label>输出格式(选一种)</label>
+            <select id="sel-batch-fmt">
+              <option value="mj">Midjourney</option>
+              <option value="sd">Stable Diffusion</option>
+              <option value="nl">自然语言</option>
+            </select>
+          </div>
+          <div>
+            <label>语言</label>
+            <select id="sel-batch-lang">
+              <option value="both">中英文对照</option>
+              <option value="en">仅英文</option>
+              <option value="cn">仅中文</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label>主体来源</label>
-          <select id="sel-batch-subj">
-            <option value="random">随机主题灵感(推荐)</option>
-            <option value="current">沿用「模板组装」当前的画面主体</option>
-          </select>
-        </div>
+        <label class="checkbox"><input type="checkbox" id="ck-batch-chips"> 沿用「人物组装」当前勾选的标签(不勾 = 每张随机搭配标签)</label>
       </div>
-      <label class="checkbox"><input type="checkbox" id="ck-batch-chips"> 沿用「模板组装」当前勾选的标签(不勾 = 每张随机搭配标签)</label>
       <div class="row">
         <button class="btn primary" id="btn-batch-gen">🎲 开始批量生成</button>
         <button class="btn" id="btn-batch-copyall">📋 全部复制</button>
         <button class="btn" id="btn-batch-export">⬇️ 导出 TXT</button>
+        <button class="btn" id="btn-batch-mail">📧 发送到邮箱</button>
       </div>
       <div class="hint" id="batch-summary"></div>
-
-      <h2>主题管理(猫 / 驴子 / 自行车…随意写)</h2>
-      <div class="hint">
-        每行写一个场景,格式:<b>中文场景 | 英文场景</b>(「|」和英文可省略,不写就中英文都用中文)。<br>
-        保存后,在上方选择该主题,「随机灵感」和「批量生成」就会围绕它转。
-      </div>
-      <label>主题名称</label>
-      <input type="text" id="inp-theme-name" placeholder="例如:🐱 猫 / 🫏 驴子 / 🚲 自行车">
-      <label>场景池(每行一个)</label>
-      <textarea id="inp-theme-ideas" style="min-height:120px" placeholder="一只橘猫在窗台上打盹 | an orange cat napping on the windowsill&#10;黑猫在月光下盯着鱼骨头 | a black cat staring at a fish bone under the moonlight"></textarea>
-      <div class="row">
-        <button class="btn primary" id="btn-theme-save">💾 保存主题</button>
-        <button class="btn ghost hidden" id="btn-theme-cancel">✖ 取消编辑</button>
-      </div>
-      <label>已保存的主题</label>
-      <div id="theme-list"></div>
     </div>
     <div class="panel">
       <h2>玩法说明</h2>
       <ol class="help-list">
-        <li>先在左侧「主题管理」创建一个主题(猫、驴子、自行车,随意写,每行一个场景)。</li>
-        <li>选好主题、填好数量(最多 50),点「🎲 开始批量生成」。</li>
-        <li>每张卡片含 Midjourney / SD / 自然语言三种格式 + 中文参考,可单独复制或收藏。</li>
-        <li>「📋 全部复制」「⬇️ 导出 TXT」一键带走整批。</li>
+        <li>填好数量(最多 50),点「🎲 开始批量生成」,每张卡片自动混出一套完整人物。</li>
+        <li>随机规则内置:自动区分男女;女性才挑胸型 / 胸围 / 臀围,男性不挑;发型和帽子二选一(有发型就不挑帽子);衣物按性别从对应池子里挑。</li>
+        <li>选一种输出格式和语言,卡片只显示所选内容,更清爽聚焦(「仅中文」显示中文人物描述,格式选择不适用)。</li>
+        <li>「📋 全部复制」一键带走整批(顶部附一次通用负面词),复制后自动清空页面;「⬇️ 导出 TXT」存本地文件;「📧 发送到邮箱」整批发进邮箱。</li>
       </ol>
+      <h2>通用负面提示词</h2>
+      <div class="hint">批量生成统一附带这一份负面词,固定在这里,不再每张卡片重复;全部复制 / 导出 / 发邮件时只在顶部附一次。清空则恢复内置默认。</div>
+      <textarea id="inp-batch-neg" rows="2" placeholder="留空使用内置默认"></textarea>
+      <div class="row"><button class="btn ghost small" id="btn-neg-reset">↺ 恢复内置默认</button></div>
       <h2>生成结果</h2>
-      <div id="batch-results"><div class="empty">还没有生成。在左侧填好参数,点「开始批量生成」。</div></div>
+      <div id="batch-results"><div class="empty">还没有生成。点左侧「🎲 开始批量生成」即可批量产出。</div></div>
     </div>
   </div>
 </section>
@@ -578,7 +614,7 @@ footer{
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
+const $$ = s => [...document.querySelectorAll(s)];
 
 /* ================= 数据字典 ================= */
 const STYLES = [
@@ -619,49 +655,116 @@ const LIGHT = [
   ["硬光戏剧感","hard light, dramatic shadows"],
   ["清晨柔光","soft morning light"]
 ];
-const COMP = [
-  ["特写","close-up shot"],
-  ["中景","medium shot"],
-  ["全身","full body shot"],
-  ["广角","wide angle"],
-  ["俯视","top-down view"],
-  ["仰视","low angle view"],
-  ["对称构图","symmetrical composition"],
-  ["三分法","rule of thirds"],
-  ["中心构图","centered composition"],
-  ["浅景深","shallow depth of field, bokeh"],
-  ["微距","macro photography"],
-  ["航拍","aerial view"],
-  ["鱼眼","fisheye lens"],
-  ["过肩视角","over-the-shoulder view"]
+/* ---- 人物字段模型(VPG v7 分类法)----
+   presets = 默认可见标签;extra = 更多参考池(组内折叠展示,点「更多参考」展开)。
+   extra 为数组时男女通用;为 {f,m,n} 时 f=仅女性、m=仅男性、n=中性。
+   所有分类均带自定义输入框,可手动输入。femaleOnly = 仅女性适用(男性自动禁用)。 */
+const FIELDS = {
+  gender:   {label:'性别', icon:'⚧', single:true,
+    presets:[['女性','1girl'],['男性','1boy']],
+    extra:[['中性','androgynous']]},
+  dist:     {label:'人物距离', icon:'🔭',
+    presets:[['全身镜头','full body shot'],['中远景','medium wide shot'],['半身镜头','upper body shot'],['胸上近景','bust shot'],['面部特写','face close-up']],
+    extra:[['大特写','extreme close-up'],['过肩视角','over-the-shoulder view'],['背影','from behind'],['侧面','side view'],['仰视','low angle view'],['俯视','top-down view']]},
+  hair:     {label:'人物发型', icon:'💇',
+    presets:[['高马尾','high ponytail'],['丸子头','bun hair'],['日系短发','japanese short hair'],['单麻花辫','single braid'],['公主切','hime cut']],
+    extra:[['双马尾','twin tails'],['长直发','long straight hair'],['大波浪卷发','wavy hair'],['短卷发','short curly hair'],['齐刘海','blunt bangs'],['空气刘海','see-through bangs'],['披肩发','shoulder-length hair'],['盘发','updo'],['脏辫','dreadlocks'],['挑染发','highlight streaks']]},
+  body:     {label:'身材体态', icon:'🧍',
+    presets:[['纤细瘦弱','slender and frail'],['标准匀称','standard proportioned'],['轻微肉感','slightly chubby'],['丰盈饱满','voluptuous'],['微胖身材','chubby']],
+    extra:[['高挑模特身材','tall model figure'],['运动健美','athletic and toned'],['肌肉发达','muscular'],['圆润可爱','chubby and cute']]},
+  bustShape:{label:'胸部形状', icon:'📐', femaleOnly:true, custom:true, presets:[],
+    extra:[['圆盘型','shallow bust'],['半球型','hemispherical bust'],['圆锥型','conical bust'],['水滴型','teardrop bust']]},
+  bustSize: {label:'胸部大小', icon:'📏', femaleOnly:true, custom:true, presets:[],
+    extra:[['平坦','flat chest'],['小巧','small bust'],['适中','moderate bust'],['丰满','large bust'],['非常丰满','huge bust']]},
+  hips:     {label:'臀部大小', icon:'🍑', femaleOnly:true, custom:true, presets:[],
+    extra:[['窄臀','narrow hips'],['臀部适中','moderate hips'],['宽臀','wide hips'],['圆润臀部','rounded hips']]},
+  tops:     {label:'上装', icon:'👚', custom:true, presets:[],
+    extra:{f:[['吊带背心','camisole'],['露脐短上衣','crop top'],['宽松毛衣','oversized sweater'],['蕾丝衬衫','lace blouse'],['水手服上衣','sailor top'],['抹胸','tube top']],
+           m:[['衬衫','dress shirt'],['T恤','t-shirt'],['连帽卫衣','hoodie'],['西装外套','suit jacket'],['风衣','trench coat'],['背心','tank top'],['Polo衫','polo shirt']],
+           n:[['皮夹克','leather jacket'],['牛仔夹克','denim jacket'],['冲锋衣','windbreaker'],['棒球服','varsity jacket']]}},
+  bottoms:  {label:'下装', icon:'👖', custom:true, presets:[],
+    extra:{f:[['迷你短裙','mini skirt'],['百褶裙','pleated skirt'],['牛仔热裤','denim hot pants'],['长裙','long skirt'],['紧身裤','leggings']],
+           m:[['西裤','dress pants'],['牛仔裤','jeans'],['工装裤','cargo pants'],['运动短裤','sport shorts'],['休闲裤','chinos']],
+           n:[['运动裤','sweatpants'],['短裤','shorts'],['背带裤','overalls']]}},
+  socks:    {label:'袜子', icon:'🧦', custom:true, presets:[],
+    extra:{f:[['过膝袜','thighhighs'],['蕾丝袜','lace socks'],['堆堆袜','loose socks']],
+           m:[['运动袜','athletic socks'],['商务袜','dress socks']],
+           n:[['白棉袜','white cotton socks'],['中筒袜','crew socks'],['船袜','no-show socks'],['条纹袜','striped socks']]}},
+  shoes:    {label:'鞋类', icon:'👠', custom:true, presets:[],
+    extra:{f:[['高跟鞋','high heels'],['玛丽珍鞋','mary janes'],['凉鞋','sandals'],['过膝靴','thighhigh boots']],
+           m:[['皮鞋','leather dress shoes'],['运动鞋','sneakers'],['马丁靴','doc martin boots']],
+           n:[['帆布鞋','canvas sneakers'],['拖鞋','slippers'],['靴子','boots']]}},
+  aura:     {label:'人物整体气质', icon:'✨',
+    presets:[['青涩','youthful and innocent'],['性感','sexy'],['软萌','soft and cute'],['清冷','aloof and elegant'],['成熟','mature']],
+    extra:[['优雅','elegant'],['英气','heroic'],['元气','energetic'],['慵懒','languid'],['忧郁','melancholic'],['霸气','commanding']]},
+  bg:       {label:'背景', icon:'🏙️',
+    presets:[['巴黎铁塔','Eiffel Tower, Paris'],['日系街道','japanese street'],['沙滩海岸','beach and coast'],['中式庭院','chinese courtyard'],['游艇甲板','yacht deck']],
+    extra:[['咖啡馆','cafe'],['图书馆','library'],['城市天台','city rooftop'],['花田','flower field'],['雨夜街头','rainy night street'],['樱花树下','under cherry blossoms'],['雪山','snowy mountain'],['海边落日','seaside sunset'],['温馨卧室','cozy bedroom'],['舞台','stage']]},
+  pose:     {label:'人物姿态', icon:'🕺',
+    presets:[['站姿','standing'],['坐姿','sitting'],['卧姿','lying'],['跪姿','kneeling'],['蹲姿','squatting']],
+    extra:[['倚墙','leaning against wall'],['回眸','looking back'],['行走','walking'],['伸展','stretching'],['比耶','peace sign'],['叉腰','hands on hips']]},
+  expr:     {label:'面部表情', icon:'😊',
+    presets:[['微笑','gentle smile'],['大笑','laughing out loud'],['深情','affectionate gaze'],['高冷','cold expression'],['羞涩','shy']],
+    extra:[['惊讶','surprised'],['生气','angry'],['哭泣','crying'],['眨眼','winking'],['呆滞','blank stare'],['沉思','thoughtful'],['坏笑','sly smile']]},
+  acc:      {label:'饰品', icon:'💍', multi:true,
+    presets:[['银戒','silver ring'],['宝石项链','gemstone necklace'],['珍珠耳环','pearl earrings'],['星形发卡','star hairpin'],['皇冠','crown']],
+    extra:[['耳钉','stud earrings'],['手链','bracelet'],['眼镜','glasses'],['墨镜','sunglasses'],['胸针','brooch'],['脚链','anklet']]},
+  equip:    {label:'随身装备', icon:'🎒', multi:true,
+    presets:[['权杖','scepter'],['咖啡杯','coffee cup'],['关闭的雨伞','closed umbrella'],['手提公文包','briefcase'],['坤包','handbag']],
+    extra:[['手机','smartphone'],['书本','book'],['花束','bouquet of flowers'],['相机','camera'],['吉他','guitar'],['气球','balloon'],['手杖','walking cane']]},
+  hat:      {label:'帽子', icon:'🎩',
+    presets:[['牛仔帽','cowboy hat'],['棒球帽','baseball cap'],['遮阳帽','sun hat'],['大盖帽','peak cap'],['贝雷帽','beret']],
+    extra:[['毛线帽','beanie'],['渔夫帽','bucket hat'],['草帽','straw hat']]},
+  hairColor:{label:'人物发色', icon:'🎨', custom:true, presets:[],
+    extra:[['黑发','black hair'],['深棕发','dark brown hair'],['浅棕发','light brown hair'],['金发','blonde hair'],['银发','silver hair'],['白发','white hair'],['红发','red hair'],['粉发','pink hair'],['蓝发','blue hair'],['渐变挑染','gradient highlighted hair']]},
+  eyeColor: {label:'人物瞳色', icon:'👁️', custom:true, presets:[],
+    extra:[['黑瞳','black eyes'],['棕瞳','brown eyes'],['蓝瞳','blue eyes'],['绿瞳','green eyes'],['灰瞳','gray eyes'],['琥珀瞳','amber eyes'],['红瞳','red eyes'],['紫瞳','purple eyes']]},
+  film:     {label:'胶片风格', icon:'🎞️',
+    presets:[['古典银盐黑白','classical silver gelatin black and white'],['纪实黑白','documentary black and white'],['柯达 Gold','Kodak Gold 200'],['国产乐凯','Lucky film, chinese brand'],['Portra800','Kodak Portra 800']],
+    extra:[['富士彩色胶卷','Fujifilm color film'],['黑白负片','black and white negative'],['反转片','slide film'],['过期胶卷','faded expired film']]},
+  photo:    {label:'相片风格', icon:'📸',
+    presets:[['好莱坞经典','hollywood classic'],['日系写真','japanese portrait photo'],['宝丽来快照','polaroid snapshot']],
+    extra:[['时尚杂志大片','fashion magazine editorial'],['复古港风','retro hong kong style'],['街拍抓拍','street snapshot'],['棚拍人像','studio portrait'],['婚纱写真','wedding portrait']]},
+  art:      {label:'艺术风格', icon:'🖌️', custom:true, presets:[], extra:STYLES},
+  light:    {label:'光影', icon:'💡', custom:true, presets:[], extra:LIGHT}
+};
+
+/* 组装页分组(按用户清单顺序;cloth 组内含上装/下装/袜子/鞋类) */
+const CHAR_GROUPS = [
+  {key:'gender'},{key:'dist'},{key:'hair'},{key:'body'},
+  {key:'bustShape'},{key:'bustSize'},{key:'hips'},
+  {key:'cloth', label:'衣物穿搭', icon:'👗', fields:['tops','bottoms','socks','shoes']},
+  {key:'aura'},{key:'bg'},{key:'pose'},{key:'expr'},
+  {key:'acc'},{key:'equip'},{key:'hat'},
+  {key:'hairColor'},{key:'eyeColor'},
+  {key:'film'},{key:'photo'},{key:'art'},{key:'light'}
 ];
-const COLOR = [
-  ["暖色调","warm color palette"],
-  ["冷色调","cool color palette"],
-  ["黑白","black and white"],
-  ["高饱和","vibrant saturated colors"],
-  ["柔和粉彩","pastel colors"],
-  ["莫兰迪色","muted morandi tones"],
-  ["霓虹撞色","neon color clash"],
-  ["大地色","earth tones"],
-  ["青橙色调","teal and orange color grading"],
-  ["暗调氛围","low key, dark and moody"]
-];
-const QUALITY = ["masterpiece","best quality","8k","ultra detailed","intricate details","sharp focus","award winning","highly detailed"];
-const IDEAS = [
-  {cn:"一只穿着宇航服的橘猫漂浮在太空中,背景是蓝色地球", en:"an orange tabby cat wearing an astronaut suit floating in space, blue Earth in the background"},
-  {cn:"未来主义水上城市,飞行汽车穿梭于摩天楼之间,黄昏时分", en:"futuristic waterfront city, flying cars weaving between skyscrapers, at dusk"},
-  {cn:"雨中的东京街头,霓虹灯倒映在湿漉漉的路面上", en:"Tokyo street in the rain, neon signs reflecting on wet pavement"},
-  {cn:"一位白发老匠人在木工作坊里打磨木雕,温暖的灯光", en:"an elderly white-haired craftsman carving wood in his workshop, warm lantern light"},
-  {cn:"巨大的鲸鱼在云层间游动,阳光穿透云隙洒下", en:"a giant whale swimming through the clouds, sunlight breaking through the clouds"},
-  {cn:"赛博朋克女武士,机械义肢,雨夜霓虹街头", en:"cyberpunk female samurai with mechanical prosthetics, neon street on a rainy night"},
-  {cn:"玻璃温室里的神秘植物,散发着微光", en:"a mysterious glowing plant inside a glass greenhouse"},
-  {cn:"沙漠中的孤独灯塔,头顶是星空银河", en:"a lone lighthouse in the desert under a starry milky way"},
-  {cn:"中国传统水墨风格的山间隐居小屋", en:"a hermit cabin in the mountains, Chinese ink painting style"},
-  {cn:"微观世界:发光真菌组成的森林", en:"microscopic world: a forest of bioluminescent fungi"},
-  {cn:"蒸汽朋克飞鸟机器人,齿轮与黄铜细节", en:"a steampunk mechanical bird, intricate gears and brass details"},
-  {cn:"雪中红梅与古亭,极简留白构图", en:"red plum blossoms in snow beside an ancient pavilion, minimalist composition"}
-];
+/* 提示词拼装顺序 */
+const ORDER = ['gender','dist','hair','hairColor','eyeColor','body','bustShape','bustSize','hips',
+  'tops','bottoms','socks','shoes','aura','pose','expr','acc','equip','hat','bg','art','light','film','photo'];
+
+const EN_MAP = {};
+function buildMaps(){
+  Object.keys(FIELDS).forEach(k => {
+    const f = FIELDS[k], map = {};
+    const add = arr => (arr || []).forEach(p => { map[p[0]] = p[1]; });
+    add(f.presets);
+    if(Array.isArray(f.extra)) add(f.extra);
+    else if(f.extra){ add(f.extra.f); add(f.extra.m); add(f.extra.n); }
+    EN_MAP[k] = map;
+  });
+}
+/* 更多参考池:按当前性别过滤(服装类 extra 为 {f,m,n}) */
+function extraList(k){
+  const ex = FIELDS[k].extra;
+  if(!ex) return [];
+  if(Array.isArray(ex)) return ex;
+  const gv = genderVal();
+  if(gv === 'f') return [...(ex.f || []), ...(ex.n || [])];
+  if(gv === 'm') return [...(ex.m || []), ...(ex.n || [])];
+  return [...(ex.f || []), ...(ex.m || []), ...(ex.n || [])];
+}
+const moreOpen = new Set();   // 「更多参考」展开状态(内存级,重渲染后保持)
 const DEFAULT_NEG = "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, blurry";
 const PRESETS = {
   zhipu:     {baseUrl:"https://open.bigmodel.cn/api/paas/v4", model:"glm-4v-flash"},
@@ -673,24 +776,15 @@ const PRESETS = {
 };
 
 /* ================= 状态 ================= */
-const MAPS = {};
-const sel = {style:new Set(), light:new Set(), comp:new Set(), color:new Set(), quality:new Set()};
+const selC = {};           // 人物勾选:字段 key -> Set(中文标签)
+const customC = {};        // 人物自定义:字段 key -> 字符串
+ORDER.forEach(k => { selC[k] = new Set(); customC[k] = ''; });
 let aiResult = null;        // {mj:{en,cn}, sd:{en,cn,negative}, nl:{en,cn}}
 let currentFmt = 'mj';
 let revImage = {dataUrl:null, w:0, h:0, name:''};
 let revLast = null;
 let library = [];
-let customThemes = {};   // 自定义主题:{key:{label, ideas:[{cn,en}]}}
-let themeKey = '';       // 当前选中主题 key('' = 不限/通用灵感)
-let editingTheme = '';   // 正在编辑的主题 key('' = 新建)
 let batchCards = [];     // 批量生成结果缓存
-
-function buildMaps(){
-  MAPS.style = Object.fromEntries(STYLES);
-  MAPS.light = Object.fromEntries(LIGHT);
-  MAPS.comp  = Object.fromEntries(COMP);
-  MAPS.color = Object.fromEntries(COLOR);
-}
 
 /* ================= 工具 ================= */
 function toast(msg, type){
@@ -707,12 +801,12 @@ async function copyText(t){
   try{
     await navigator.clipboard.writeText(t);
     toast('已复制到剪贴板 ✓');
+    return true;
   }catch(e){
     const ta = document.createElement('textarea');
     ta.value = t; document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast('已复制到剪贴板 ✓'); }
-    catch(err){ toast('复制失败,请手动选择复制','bad'); }
-    ta.remove();
+    try{ document.execCommand('copy'); toast('已复制到剪贴板 ✓'); ta.remove(); return true; }
+    catch(err){ toast('复制失败,请手动选择复制','bad'); ta.remove(); return false; }
   }
 }
 function parseJSON(t){
@@ -800,44 +894,202 @@ async function callLLM(messages, opts){
   }
 }
 
-/* ================= 模板组装 ================= */
-function renderChips(){
-  const conf = [['chips-style','style',STYLES],['chips-light','light',LIGHT],['chips-comp','comp',COMP],['chips-color','color',COLOR]];
-  for(const [elId, key, arr] of conf){
-    const box = $('#' + elId);
-    box.innerHTML = '';
-    for(const [cn, en] of arr){
-      const b = document.createElement('button');
-      b.className = 'chip' + (sel[key].has(cn) ? ' on' : '');
-      b.textContent = cn;
-      b.title = cn + ' / ' + en;
-      b.onclick = () => {
-        if(sel[key].has(cn)) sel[key].delete(cn); else sel[key].add(cn);
-        b.classList.toggle('on');
-        renderOutputs();
-      };
-      box.appendChild(b);
-    }
-  }
-  const qbox = $('#chips-quality');
-  qbox.innerHTML = '';
-  for(const q of QUALITY){
-    const b = document.createElement('button');
-    b.className = 'chip' + (sel.quality.has(q) ? ' on' : '');
-    b.textContent = q;
-    b.onclick = () => {
-      if(sel.quality.has(q)) sel.quality.delete(q); else sel.quality.add(q);
+/* ================= 人物组装 ================= */
+function chipBtn(cn, key, on){
+  const b = document.createElement('button');
+  b.className = 'chip' + (on ? ' on' : '');
+  b.textContent = cn;
+  b.title = cn + ' / ' + (EN_MAP[key][cn] || '');
+  b.onclick = () => {
+    const f = FIELDS[key], set = selC[key];
+    if(f.single){
+      const wasOn = set.has(cn);
+      set.clear();
+      if(!wasOn) set.add(cn);
+      renderCharGroups();
+    } else {
+      if(set.has(cn)) set.delete(cn); else set.add(cn);
       b.classList.toggle('on');
-      renderOutputs();
-    };
-    qbox.appendChild(b);
+    }
+    syncGenderDim();
+    renderOutputs();
+  };
+  return b;
+}
+
+function renderCharGroups(){
+  const wrap = $('#char-groups');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  const saved = optOpenSet();
+  for(const grp of CHAR_GROUPS){
+    const keys = grp.fields || [grp.key];
+    const meta = grp.fields ? grp : FIELDS[grp.key];
+    const g = document.createElement('div');
+    g.className = 'opt-group';
+    g.dataset.group = grp.key;
+    const tg = document.createElement('button');
+    tg.type = 'button';
+    tg.className = 'opt-toggle';
+    tg.dataset.opt = 'cg-' + grp.key;
+    tg.innerHTML = '<span>' + meta.icon + ' ' + meta.label + '</span><span class="arr">▸</span>';
+    g.appendChild(tg);
+    const body = document.createElement('div');
+    body.className = 'opt-body';
+    body.id = 'opt-cg-' + grp.key;
+    for(const k of keys){
+      const f = FIELDS[k];
+      if(keys.length > 1){
+        const sl = document.createElement('div');
+        sl.className = 'sub-label';
+        sl.textContent = f.icon + ' ' + f.label;
+        body.appendChild(sl);
+      }
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      for(const p of f.presets) chips.appendChild(chipBtn(p[0], k, selC[k].has(p[0])));
+      body.appendChild(chips);
+      const exList = extraList(k);
+      if(exList.length){
+        const mt = document.createElement('button');
+        mt.type = 'button';
+        mt.className = 'more-toggle' + (moreOpen.has(k) ? ' open' : '');
+        const mc = document.createElement('div');
+        mc.className = 'chips more-chips' + (moreOpen.has(k) ? ' open' : '');
+        const syncMore = () => {
+          const now = moreOpen.has(k);
+          mt.classList.toggle('open', now);
+          mc.classList.toggle('open', now);
+          mt.textContent = (now ? '▾ 收起更多参考(' : '▸ 更多参考(') + exList.length + ' 项)';
+        };
+        syncMore();
+        mt.addEventListener('click', () => {
+          if(moreOpen.has(k)) moreOpen.delete(k); else moreOpen.add(k);
+          syncMore();
+        });
+        for(const p of exList) mc.appendChild(chipBtn(p[0], k, selC[k].has(p[0])));
+        body.appendChild(mt);
+        body.appendChild(mc);
+      }
+      const cw = document.createElement('div');
+      cw.className = 'opt-custom';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = customC[k];
+      inp.placeholder = '自定义' + f.label + '(可选,输入即生效)';
+      inp.addEventListener('input', () => { customC[k] = inp.value.trim(); renderOutputs(); });
+      cw.appendChild(inp);
+      body.appendChild(cw);
+    }
+    g.appendChild(body);
+    wrap.appendChild(g);
+    if(saved.has('cg-' + grp.key)){ body.classList.add('open'); tg.classList.add('open'); }
   }
+  bindCharGroupToggles();
+  syncGenderDim();
+}
+/* 人物分组折叠按钮绑定(节点重建后需重新绑定;_bound 防重复) */
+function bindCharGroupToggles(){
+  $$('#char-groups .opt-toggle').forEach(b => {
+    if(b._bound) return;
+    b._bound = true;
+    b.addEventListener('click', () => {
+      const open = !b.classList.contains('open');
+      applyOptToggle(b, open);
+      setOptOpen(b.dataset.opt, open);
+    });
+  });
+}
+
+/* 性别联动:男性时女性专属分组(胸型/胸围/臀围)置灰禁用 */
+function genderVal(){
+  const g = selC.gender;
+  return g.has('男性') ? 'm' : g.has('女性') ? 'f' : 'n';
+}
+function syncGenderDim(){
+  const gv = genderVal();
+  $$('#char-groups .opt-group').forEach(el => {
+    const f = FIELDS[el.dataset.group];
+    el.classList.toggle('fem-dim', gv === 'm' && f && f.femaleOnly);
+  });
+}
+
+/* ---- 隐藏参考池(供随机生成;按性别取用) ---- */
+function genderPool(k, g){
+  const ex = FIELDS[k].extra;
+  if(Array.isArray(ex)) return ex;
+  const n = ex.n || [];
+  if(g === 'm') return (ex.m || []).concat(n);
+  if(g === 'f') return (ex.f || []).concat(n);
+  return (ex.f || []).concat(ex.m || [], n);
+}
+function pickN(arr, n){
+  const pool = arr.slice(), out = [];
+  while(out.length < n && pool.length){
+    out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+  return out;
+}
+function randOf(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function presetOrExtra(k){ return FIELDS[k].presets.concat(FIELDS[k].extra || []); }
+
+/* 随机人物:自动区分男女;女性才挑胸型/胸围/臀围;发型与帽子互斥;
+   衣物/袜子/鞋类按性别从对应池子挑(男性不会出现吊带背心、迷你短裙等女性专属项) */
+function randomCharacterState(){
+  const gv = Math.random() < 0.5 ? 'f' : 'm';
+  const st = {sel:{}};
+  ORDER.forEach(k => { st.sel[k] = []; });
+  st.sel.gender = [gv === 'f' ? '女性' : '男性'];
+
+  const useHair = Math.random() < 0.85;
+  st.sel.hair = useHair ? [randOf(genderPool('hair', gv))[0]] : [];
+  st.sel.hat  = useHair ? [] : [randOf(genderPool('hat', gv))[0]];
+
+  st.sel.hairColor = Math.random() < 0.6 ? [randOf(genderPool('hairColor', gv))[0]] : [];
+  st.sel.eyeColor  = Math.random() < 0.5 ? [randOf(genderPool('eyeColor', gv))[0]] : [];
+  st.sel.dist = [randOf(presetOrExtra('dist'))[0]];
+  st.sel.body = [randOf(presetOrExtra('body'))[0]];
+
+  if(gv === 'f'){
+    if(Math.random() < 0.7) st.sel.bustShape = [randOf(FIELDS.bustShape.extra)[0]];
+    if(Math.random() < 0.7) st.sel.bustSize  = [randOf(FIELDS.bustSize.extra)[0]];
+    if(Math.random() < 0.5) st.sel.hips      = [randOf(FIELDS.hips.extra)[0]];
+  }
+
+  st.sel.tops    = [randOf(genderPool('tops', gv))[0]];
+  st.sel.bottoms = [randOf(genderPool('bottoms', gv))[0]];
+  if(Math.random() < 0.6) st.sel.socks = [randOf(genderPool('socks', gv))[0]];
+  if(Math.random() < 0.7) st.sel.shoes = [randOf(genderPool('shoes', gv))[0]];
+
+  st.sel.aura = Math.random() < 0.8 ? [randOf(presetOrExtra('aura'))[0]] : [];
+  st.sel.bg   = [randOf(presetOrExtra('bg'))[0]];
+  st.sel.pose = [randOf(presetOrExtra('pose'))[0]];
+  st.sel.expr = [randOf(presetOrExtra('expr'))[0]];
+  if(Math.random() < 0.7) st.sel.acc   = pickN(presetOrExtra('acc'), 1 + Math.floor(Math.random() * 2)).map(p => p[0]);
+  if(Math.random() < 0.6) st.sel.equip = pickN(presetOrExtra('equip'), 1).map(p => p[0]);
+  if(Math.random() < 0.35) st.sel.film  = [randOf(presetOrExtra('film'))[0]];
+  if(Math.random() < 0.35) st.sel.photo = [randOf(presetOrExtra('photo'))[0]];
+  if(Math.random() < 0.4) st.sel.art   = [randOf(STYLES)[0]];
+  if(Math.random() < 0.4) st.sel.light = [randOf(LIGHT)[0]];
+  return st;
+}
+
+function applyCharState(st){
+  ORDER.forEach(k => {
+    selC[k] = new Set(st.sel[k] || []);
+    customC[k] = '';
+  });
+  renderCharGroups();
+  renderOutputs();
+}
+function clearCharState(){
+  ORDER.forEach(k => { selC[k].clear(); customC[k] = ''; });
+  renderCharGroups();
+  renderOutputs();
 }
 
 function gather(){
   return {
-    subject:  $('#inp-subject').value.trim(),
-    subjectEn:$('#inp-subject-en').value.trim(),
     ar:       $('#sel-ar').value,
     ver:      $('#sel-version').value,
     stylize:  +$('#rng-stylize').value,
@@ -845,36 +1097,43 @@ function gather(){
     neg:      $('#inp-negative').value.trim()
   };
 }
-function joinEn(set, map){ return [...set].map(k => map[k]).filter(Boolean).join(', '); }
-function joinCn(set){ return [...set].join('、'); }
+
+/* 收集某字段的选中项 + 自定义项,分中英文 */
+function fieldTerms(k){
+  const en = [], cn = [];
+  for(const label of selC[k]){
+    if(EN_MAP[k][label]){ en.push(EN_MAP[k][label]); cn.push(label); }
+  }
+  const custom = (customC[k] || '').trim();
+  if(custom){ en.push(custom); cn.push(custom); }
+  return {en, cn};
+}
+
+function collectAll(){
+  const enParts = [], cnParts = [];
+  for(const k of ORDER){
+    const t = fieldTerms(k);
+    enParts.push(...t.en);
+    cnParts.push(...t.cn);
+  }
+  return {en: enParts.join(', '), cn: cnParts.join('、')};
+}
 
 function computeFormats(){
   const g = gather();
-  const subj = g.subjectEn || g.subject;
-  if(!subj){
-    const ph = '(请先填写画面主体)';
+  const all = collectAll();
+  if(!all.en){
+    const ph = '(请勾选人物选项,或点上方「🎲 随机人物」)';
     return {mj:{en:ph,cn:ph}, sd:{en:ph,cn:ph,negative:g.neg || DEFAULT_NEG}, nl:{en:ph,cn:ph}};
   }
-  const sEn = joinEn(sel.style, MAPS.style),   lEn = joinEn(sel.light, MAPS.light);
-  const cEn = joinEn(sel.comp, MAPS.comp),     colEn = joinEn(sel.color, MAPS.color);
-  const sCn = joinCn(sel.style), lCn = joinCn(sel.light);
-  const cCn = joinCn(sel.comp),  colCn = joinCn(sel.color);
-  const qEn = [...sel.quality].join(', ');
-
-  const mjBody = [subj, sEn, lEn, cEn, colEn, qEn].filter(Boolean).join(', ');
   const verPart = g.ver === 'niji 6' ? '--niji 6' : '--v ' + g.ver;
-  const mj = mjBody + ' --ar ' + g.ar + ' ' + verPart + (g.raw ? ' --style raw' : '') + ' --s ' + g.stylize;
-
-  const sdPos = ['masterpiece, best quality', qEn, subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ');
+  const mj = all.en + ' --ar ' + g.ar + ' ' + verPart + (g.raw ? ' --style raw' : '') + ' --s ' + g.stylize;
+  const sdPos = ['masterpiece, best quality', all.en].join(', ');
   const sdNeg = g.neg || DEFAULT_NEG;
-
-  const nlEn = [subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ') + '.';
-  const nlCn = [g.subject, sCn, lCn, cCn, colCn].filter(Boolean).join('、') + (g.subject ? '。' : '');
-
   return {
-    mj:{en:mj, cn:nlCn},
-    sd:{en:sdPos, cn:nlCn, negative:sdNeg},
-    nl:{en:nlEn, cn:nlCn}
+    mj:{en:mj, cn:all.cn ? all.cn + '。' : ''},
+    sd:{en:sdPos, cn:all.cn ? all.cn + '。' : '', negative:sdNeg},
+    nl:{en:all.en + '.', cn:all.cn ? all.cn + '。' : ''}
   };
 }
 
@@ -893,7 +1152,7 @@ function renderOutputs(){
     ? '当前为 AI 优化结果,可直接复制使用。'
     : '已内置参数:--ar ' + g.ar + ' · ' + (g.ver === 'niji 6' ? '--niji 6' : '--v ' + g.ver) + (g.raw ? ' · --style raw' : '') + ' · --s ' + g.stylize + '。可按需追加 --chaos 0–1000、--tile、--weird 等参数。';
 
-  const hasCn = /[\u4e00-\u9fa5]/.test(g.subject) && !g.subjectEn;
+  const hasCn = collectAll().cn.length > 0;
   $('#cn-hint').classList.toggle('hidden', !hasCn);
   $('#ai-badge').classList.toggle('hidden', !aiResult);
   $('#btn-ai-clear').classList.toggle('hidden', !aiResult);
@@ -1100,7 +1359,7 @@ function renderLib(){
   const items = library.filter(it => !q || (it.content || '').toLowerCase().includes(q) || (it.title || '').toLowerCase().includes(q));
   $('#lib-count').textContent = library.length ? ('共 ' + library.length + ' 条' + (q ? ',匹配 ' + items.length + ' 条' : '')) : '';
   if(!items.length){
-    list.innerHTML = '<div class="empty">暂无收藏内容。在「模板组装」「图片反推」或「批量生成」中点击「⭐ 收藏」即可保存。</div>';
+    list.innerHTML = '<div class="empty">暂无收藏内容。在「人物组装」「图片反推」或「批量生成」中点击「⭐ 收藏」即可保存。</div>';
     return;
   }
   for(const it of items){
@@ -1110,7 +1369,7 @@ function renderLib(){
       ? '<span class="tag tag-rev">图片反推</span>'
       : it.source === 'batch'
         ? '<span class="tag tag-tpl">批量生成</span>'
-        : '<span class="tag tag-tpl">模板组装</span>';
+        : '<span class="tag tag-tpl">人物组装</span>';
     card.innerHTML =
       '<div class="lib-head">' + badge +
       '<span class="lib-fmt">' + escapeHtml(it.format || '') + '</span>' +
@@ -1132,181 +1391,125 @@ function renderLib(){
   }
 }
 
-/* ================= 自定义主题(用户手动填写) ================= */
-function loadThemes(){
-  try{ customThemes = JSON.parse(localStorage.getItem('pf_themes')) || {}; }catch(e){ customThemes = {}; }
-}
-function saveThemes(){
-  try{ localStorage.setItem('pf_themes', JSON.stringify(customThemes)); return true; }
-  catch(e){ console.warn('[PromptForge] localStorage 写入失败,主题仅保存在本次会话:', e); return false; }
-}
-function themePool(key){
-  const t = customThemes[key];
-  return (t && t.ideas && t.ideas.length) ? t.ideas : IDEAS;
-}
-function themeLabel(key){
-  return (key && customThemes[key]) ? customThemes[key].label : '';
-}
-function onThemeChange(key){
-  themeKey = customThemes[key] ? key : '';
-  $('#sel-theme-asm').value = themeKey;
-  $('#sel-theme-batch').value = themeKey;
-}
-function renderThemeSelects(){
-  if(!customThemes[themeKey]) themeKey = '';
-  ['#sel-theme-asm','#sel-theme-batch'].forEach(id => {
-    const el = $(id);
-    el.innerHTML = '<option value="">🎲 不限(通用灵感)</option>';
-    Object.keys(customThemes).forEach(k => {
-      const op = document.createElement('option');
-      op.value = k;
-      op.textContent = customThemes[k].label + '(' + customThemes[k].ideas.length + ' 个场景)';
-      el.appendChild(op);
-    });
-    el.value = themeKey;
-  });
-}
-function saveTheme(){
-  const name = ($('#inp-theme-name').value || '').trim();
-  const lines = ($('#inp-theme-ideas').value || '').split('\n').map(s => s.trim()).filter(Boolean);
-  if(!name){ toast('请写一个主题名称(比如 🐱 猫)','warn'); return; }
-  if(!lines.length){ toast('请至少写一个场景,每行一个','warn'); return; }
-  const ideas = lines.map(line => {
-    const i = line.indexOf('|');
-    const cn = (i < 0 ? line : line.slice(0, i)).trim();
-    const en = (i < 0 ? '' : line.slice(i + 1)).trim();
-    return {cn, en: en || cn};
-  });
-  const key = editingTheme || ('t' + Date.now());
-  customThemes[key] = {label:name, ideas};
-  const persisted = saveThemes();
-  editingTheme = '';
-  $('#inp-theme-name').value = '';
-  $('#inp-theme-ideas').value = '';
-  $('#btn-theme-cancel').classList.add('hidden');
-  themeKey = key;
-  renderThemeSelects(); renderThemeList();
-  toast(persisted
-    ? '主题已保存并启用:' + name + '(' + ideas.length + ' 个场景)✨'
-    : '主题已启用:' + name + '(' + ideas.length + ' 个场景)⚠️ 浏览器存储不可用,本次会话有效、刷新后会丢失',
-    persisted ? '' : 'warn');
-}
-function renderThemeList(){
-  const box = $('#theme-list');
-  const keys = Object.keys(customThemes);
-  if(!keys.length){
-    box.innerHTML = '<div class="empty">还没有主题。在左侧随意写一个:猫、驴子、自行车…</div>';
-    return;
-  }
-  box.innerHTML = '';
-  keys.forEach(k => {
-    const t = customThemes[k];
-    const row = document.createElement('div');
-    row.className = 'theme-row';
-    row.innerHTML = '<span class="t-name">' + escapeHtml(t.label) + '</span>' +
-      '<span class="t-count">' + t.ideas.length + ' 个场景</span>' +
-      '<button class="btn ghost small" data-act="use">使用</button>' +
-      '<button class="btn ghost small" data-act="edit">✏️ 编辑</button>' +
-      '<button class="btn ghost small danger" data-act="del">🗑️ 删除</button>';
-    row.querySelector('[data-act=use]').onclick = () => { onThemeChange(k); toast('已切换到主题:' + t.label); };
-    row.querySelector('[data-act=edit]').onclick = () => {
-      editingTheme = k;
-      $('#inp-theme-name').value = t.label;
-      $('#inp-theme-ideas').value = t.ideas.map(x => (x.en && x.en !== x.cn) ? (x.cn + ' | ' + x.en) : x.cn).join('\n');
-      $('#btn-theme-cancel').classList.remove('hidden');
-      $('#inp-theme-name').focus();
-      toast('正在编辑「' + t.label + '」,改完点保存即覆盖');
-    };
-    row.querySelector('[data-act=del]').onclick = () => {
-      if(confirm('删除主题「' + t.label + '」?')){
-        delete customThemes[k];
-        if(themeKey === k) themeKey = '';
-        saveThemes(); renderThemeSelects(); renderThemeList();
-        toast('已删除主题');
-      }
-    };
-    box.appendChild(row);
-  });
+/* ================= 随机灵感(随机人物) ================= */
+function randomInspiration(){
+  applyCharState(randomCharacterState());
+  toast('🎲 已随机混搭一个人物');
 }
 
 /* ================= 批量生成(量大管饱) ================= */
-function randOf(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
 function runBatch(){
   const count = Math.max(1, Math.min(50, parseInt($('#inp-batch-count').value, 10) || 10));
-  const pool = themePool(themeKey);
-  const useCur = $('#sel-batch-subj').value === 'current';
-  const fixedChips = $('#ck-batch-chips').checked;
-  const g = gather();
+  const subjMode = $('#sel-batch-subj').value;          // random | current
+  const keepChips = $('#ck-batch-chips').checked;       // 沿用当前勾选标签
   batchCards = [];
+  const curSel = {};
+  if(subjMode === 'current'){
+    ORDER.forEach(k => { curSel[k] = [...selC[k]]; });
+  }
   for(let i = 0; i < count; i++){
-    let ideaCn, ideaEn;
-    if(useCur && (g.subject || g.subjectEn)){ ideaCn = g.subject; ideaEn = g.subjectEn || g.subject; }
-    else { const it = randOf(pool); ideaCn = it.cn; ideaEn = it.en; }
-    let sEn, lEn, cEn, colEn, qEn, sCn, lCn, cCn, colCn, qCn;
-    if(fixedChips){
-      sCn = joinCn(sel.style);   sEn = joinEn(sel.style, MAPS.style);
-      lCn = joinCn(sel.light);   lEn = joinEn(sel.light, MAPS.light);
-      cCn = joinCn(sel.comp);    cEn = joinEn(sel.comp, MAPS.comp);
-      colCn = joinCn(sel.color); colEn = joinEn(sel.color, MAPS.color);
-      qCn = qEn = [...sel.quality].join(', ');
+    let st;
+    if(subjMode === 'current'){
+      if(keepChips){
+        st = {sel:{}};
+        ORDER.forEach(k => { st.sel[k] = [...curSel[k]]; });
+      } else {
+        st = randomCharacterState();
+      }
     } else {
-      const st = randOf(STYLES), li = randOf(LIGHT), co = randOf(COMP), cl = randOf(COLOR), q = randOf(QUALITY);
-      sCn = st[0]; sEn = st[1];
-      lCn = li[0]; lEn = li[1];
-      cCn = co[0]; cEn = co[1];
-      colCn = cl[0]; colEn = cl[1];
-      qCn = qEn = q;
+      st = randomCharacterState();
     }
-    const ar = randOf(['1:1','4:3','3:2','16:9','2:3','9:16']);
-    const ver = randOf(['7','6.1','niji 6']);
-    const styl = randOf([100,250,500,750]);
-    const subj = ideaEn || ideaCn;
-    const mj = [subj, sEn, lEn, cEn, colEn, qEn].filter(Boolean).join(', ') +
-      ' --ar ' + ar + (ver === 'niji 6' ? ' --niji 6' : ' --v ' + ver) + ' --s ' + styl;
-    const sd = ['masterpiece, best quality', qEn, subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ');
-    const nl = [subj, sEn, lEn, cEn, colEn].filter(Boolean).join(', ') + '.';
-    const cn = [ideaCn, sCn, lCn, cCn, colCn].filter(Boolean).join('、') + '。';
-    batchCards.push({
-      ideaCn, ideaEn,
-      chips: [sCn, lCn, cCn, colCn, qCn].filter(Boolean),
-      mj, sd, neg: DEFAULT_NEG, nl, cn,
-      theme: themeLabel(themeKey) || '不限'
-    });
+    batchCards.push(makeBatchCard(st, i));
   }
   renderBatch();
-  $('#batch-summary').textContent = '本次已生成 ' + count + ' 条 · 主题:' + (themeLabel(themeKey) || '不限') +
+  const modeTxt = subjMode === 'current'
+    ? ('沿用「人物组装」当前设置' + (keepChips ? '(固定标签)' : '(重新随机)'))
+    : '随机人物';
+  $('#batch-summary').textContent = '本次已生成 ' + count + ' 条 · ' + modeTxt +
     ' · ' + new Date().toLocaleTimeString('zh-CN', {hour12:false});
   toast('批量生成完成 🎉 共 ' + count + ' 条');
 }
+
+/* 由人物状态生成一张批量卡片 */
+function makeBatchCard(st, i){
+  const enParts = [], cnParts = [];
+  for(const k of ORDER){
+    for(const label of st.sel[k]){
+      const en = EN_MAP[k][label];
+      if(en){ enParts.push(en); cnParts.push(label); }
+    }
+  }
+  const enAll = enParts.join(', ');
+  const cnAll = cnParts.join('、');
+  const gv = st.sel.gender && st.sel.gender[0] === '男性' ? 'm' : 'f';
+  const ar = randOf(['1:1','4:3','3:2','16:9','2:3','9:16']);
+  const ver = randOf(['7','6.1','niji 6']);
+  const styl = randOf([100,250,500,750]);
+  const mj = enAll + ' --ar ' + ar + (ver === 'niji 6' ? ' --niji 6' : ' --v ' + ver) + ' --s ' + styl;
+  const sd = ['masterpiece, best quality', enAll].join(', ');
+  const nl = enAll + '.';
+  /* 中文卡片:人物主体用中文描述;英文/仅英文模式才用英文 */
+  const cn = cnAll ? cnAll + '。' : '';
+  return {
+    gender: gv,
+    chips: cnParts,
+    chipsEn: enParts,
+    mj, sd, nl, cn,
+    cnDesc: cnAll
+  };
+}
 function batchFullText(c, i){
-  return '【' + (i+1) + '】' + c.ideaCn +
+  return '【' + (i+1) + '】' + (c.cnDesc || c.chipsEn.join(', ')) +
     '\n— Midjourney —\n' + c.mj +
     '\n— SD 正向 —\n' + c.sd +
-    '\n— SD 负面 —\n' + c.neg +
     '\n— 自然语言 —\n' + c.nl +
     '\n— 中文参考 —\n' + c.cn;
+}
+function batchNeg(){
+  return ($('#inp-batch-neg').value || '').trim() || DEFAULT_NEG;
+}
+function batchAllText(){
+  return '【通用负面提示词】' + batchNeg() + '\n\n' +
+    batchCards.map((c, i) => batchFullText(c, i)).join('\n\n──────────────\n\n');
 }
 function renderBatch(){
   const box = $('#batch-results');
   if(!batchCards.length){
-    box.innerHTML = '<div class="empty">还没有生成。在左侧填好参数,点「开始批量生成」。</div>';
+    box.innerHTML = '<div class="empty">还没有生成。点左侧「🎲 开始批量生成」即可批量产出。</div>';
     return;
   }
+  const fmt = $('#sel-batch-fmt').value || 'mj';
+  const lang = $('#sel-batch-lang').value || 'both';
+  const FMT_LABEL = { mj: 'Midjourney', sd: 'Stable Diffusion', nl: '自然语言' };
   box.innerHTML = '';
   const grid = document.createElement('div');
   grid.className = 'batch-grid';
   batchCards.forEach((c, i) => {
     const card = document.createElement('div');
     card.className = 'bcard';
+    const gTag = c.gender === 'm' ? '♂ 男性' : '♀ 女性';
+    let subjHtml, chipsArr;
+    if(lang === 'en'){
+      subjHtml = '<span class="en">' + escapeHtml(c.chipsEn.join(', ')) + '</span>';
+      chipsArr = [];
+    } else {
+      subjHtml = escapeHtml(c.cnDesc || '') + ((lang === 'both' && c.chipsEn.length)
+        ? '<span class="en">' + escapeHtml(c.chipsEn.slice(0, 8).join(', ')) + '…</span>' : '');
+      chipsArr = c.chips;
+    }
+    let bodyHtml;
+    if(lang === 'cn'){
+      bodyHtml = '<div class="pane-label">中文提示词</div><div class="prompt-box cn">' + escapeHtml(c.cn) + '</div>';
+    } else {
+      const main = fmt === 'mj' ? c.mj : fmt === 'sd' ? c.sd : c.nl;
+      bodyHtml = '<div class="pane-label">' + FMT_LABEL[fmt] + '</div><div class="prompt-box">' + escapeHtml(main) + '</div>';
+      if(lang === 'both') bodyHtml += '<div class="pane-label">中文参考</div><div class="prompt-box cn">' + escapeHtml(c.cn) + '</div>';
+    }
     card.innerHTML =
-      '<div class="bcard-head"><span class="bcard-no">#' + (i+1) + '</span><span class="tag tag-tpl">' + escapeHtml(c.theme) + '</span></div>' +
-      '<div class="bcard-subj">' + escapeHtml(c.ideaCn) + ((c.ideaEn && c.ideaEn !== c.ideaCn) ? '<span class="en">' + escapeHtml(c.ideaEn) + '</span>' : '') + '</div>' +
-      '<div class="bcard-chips">' + c.chips.map(x => '<span>' + escapeHtml(x) + '</span>').join('') + '</div>' +
-      '<div class="pane-label">Midjourney</div><div class="prompt-box">' + escapeHtml(c.mj) + '</div>' +
-      '<div class="pane-label">Stable Diffusion</div><div class="prompt-box">' + escapeHtml(c.sd) + '</div>' +
-      '<div class="pane-label">SD 负面</div><div class="prompt-box neg">' + escapeHtml(c.neg) + '</div>' +
-      '<div class="pane-label">自然语言</div><div class="prompt-box">' + escapeHtml(c.nl) + '</div>' +
-      '<div class="pane-label">中文参考</div><div class="prompt-box cn">' + escapeHtml(c.cn) + '</div>' +
+      '<div class="bcard-head"><span class="bcard-no">#' + (i+1) + '</span><span class="tag tag-tpl">' + gTag + '</span></div>' +
+      '<div class="bcard-subj">' + subjHtml + '</div>' +
+      '<div class="bcard-chips">' + chipsArr.map(x => '<span>' + escapeHtml(x) + '</span>').join('') + '</div>' +
+      bodyHtml +
       '<div class="bcard-actions">' +
       '<button class="btn ghost small" data-act="copy">📋 复制</button>' +
       '<button class="btn ghost small" data-act="star">⭐ 收藏</button></div>';
@@ -1315,6 +1518,76 @@ function renderBatch(){
     grid.appendChild(card);
   });
   box.appendChild(grid);
+}
+
+/* ---- 批量:格式/语言/负面词 偏好与邮件设置 ---- */
+function loadBatchUI(){
+  let neg = null;
+  try{ neg = localStorage.getItem('pf_batch_neg'); }catch(e){}
+  $('#inp-batch-neg').value = (neg === null) ? DEFAULT_NEG : neg;
+  try{
+    const f = localStorage.getItem('pf_batch_fmt'); if(f) $('#sel-batch-fmt').value = f;
+    const l = localStorage.getItem('pf_batch_lang'); if(l) $('#sel-batch-lang').value = l;
+  }catch(e){}
+}
+function loadEmailCfg(){
+  try{ return JSON.parse(localStorage.getItem('pf_email')) || {}; }catch(e){ return {}; }
+}
+function loadEmailUI(){
+  const cfg = loadEmailCfg();
+  $('#inp-mail-to').value = cfg.to || '';
+  $('#inp-ejs-service').value = cfg.service || '';
+  $('#inp-ejs-template').value = cfg.template || '';
+  $('#inp-ejs-pubkey').value = cfg.pubkey || '';
+}
+function saveEmailCfg(){
+  const cfg = {
+    to: ($('#inp-mail-to').value || '').trim(),
+    service: ($('#inp-ejs-service').value || '').trim(),
+    template: ($('#inp-ejs-template').value || '').trim(),
+    pubkey: ($('#inp-ejs-pubkey').value || '').trim()
+  };
+  try{ localStorage.setItem('pf_email', JSON.stringify(cfg)); }
+  catch(e){ toast('浏览器存储不可用,邮件设置仅本次有效','warn'); return; }
+  toast('邮件设置已保存 ✓');
+}
+async function sendBatchMail(){
+  if(!batchCards.length){ toast('还没有生成','warn'); return; }
+  const to = ($('#inp-mail-to').value || '').trim();
+  if(!to){
+    toast('请先在「设置 → 邮件设置」填写接收邮箱','warn');
+    switchView('settings');
+    return;
+  }
+  const full = batchAllText();
+  const subject = 'PromptForge 批量提示词(' + batchCards.length + ' 条)';
+  const cfg = loadEmailCfg();
+  if(cfg.service && cfg.template && cfg.pubkey){
+    try{
+      const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: cfg.service,
+          template_id: cfg.template,
+          user_id: cfg.pubkey,
+          template_params: { to_email: to, subject: subject, content: full }
+        })
+      });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      toast('已发送到 ' + to + ' 📧');
+      return;
+    }catch(err){
+      toast('EmailJS 发送失败(' + err.message + '),改用邮件客户端', 'bad');
+    }
+  }
+  let body = full;
+  if(body.length > 6000){
+    await copyText(full);
+    body = full.slice(0, 6000) + '\n\n…(共 ' + batchCards.length + ' 条,完整内容已复制到剪贴板,可直接粘贴进邮件)';
+  }
+  location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  toast('已拉起邮件客户端并填好内容,点发送即可 📧');
 }
 
 /* ================= 导航 / 视图 ================= */
@@ -1327,10 +1600,57 @@ function switchView(name){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
+/* ================= 折叠参考选项 ================= */
+const OPTS_KEY = 'pf_opts_open';
+function optOpenSet(){
+  try{ const a = JSON.parse(localStorage.getItem(OPTS_KEY) || '[]'); return new Set(Array.isArray(a) ? a : []); }
+  catch(e){ return new Set(); }
+}
+function setOptOpen(key, open){
+  const set = new Set(optOpenSet());
+  if(open) set.add(key); else set.delete(key);
+  localStorage.setItem(OPTS_KEY, JSON.stringify([...set]));
+}
+function applyOptToggle(btn, open){
+  const body = document.getElementById('opt-' + btn.dataset.opt);
+  if(!body) return;
+  body.classList.toggle('open', open);
+  btn.classList.toggle('open', open);
+}
+function syncOptsAllBtn(){
+  const btn = $('#btn-opts-all');
+  if(!btn) return;
+  const all = $$('#view-assemble .opt-toggle');
+  const everyOpen = all.length > 0 && all.every(b => b.classList.contains('open'));
+  btn.textContent = everyOpen ? '全部收起' : '全部展开';
+}
+function restoreOpts(){
+  const open = new Set(optOpenSet());
+  $$('.opt-toggle').forEach(b => applyOptToggle(b, open.has(b.dataset.opt)));
+  syncOptsAllBtn();
+}
+
 /* ================= 事件绑定 ================= */
 function bindEvents(){
   // 导航
   $$('.nav-btn').forEach(b => b.onclick = () => switchView(b.dataset.view));
+
+  // 折叠参考选项:点击分类标题才展开;展开状态记忆到 localStorage(char-groups 内的由 bindCharGroupToggles 绑定)
+  $$('.opt-toggle').forEach(b => {
+    if(b.closest('#char-groups')) return;
+    b.addEventListener('click', () => {
+      const open = !b.classList.contains('open');
+      applyOptToggle(b, open);
+      setOptOpen(b.dataset.opt, open);
+      syncOptsAllBtn();
+    });
+  });
+  $('#btn-opts-all').addEventListener('click', () => {
+    const all = $$('#view-assemble .opt-toggle');
+    const open = !all.every(b => b.classList.contains('open'));
+    all.forEach(b => { applyOptToggle(b, open); setOptOpen(b.dataset.opt, open); });
+    syncOptsAllBtn();
+  });
 
   // 输出格式 tab
   $$('.out-tab').forEach(t => t.onclick = () => {
@@ -1342,7 +1662,7 @@ function bindEvents(){
   });
 
   // 表单联动
-  ['#inp-subject','#inp-subject-en','#sel-ar','#sel-version','#chk-raw','#inp-negative'].forEach(s => {
+  ['#sel-ar','#sel-version','#chk-raw','#inp-negative'].forEach(s => {
     $(s).addEventListener('input', renderOutputs);
     $(s).addEventListener('change', renderOutputs);
   });
@@ -1351,47 +1671,23 @@ function bindEvents(){
     renderOutputs();
   });
 
-  // 随机灵感(从当前选中的自定义主题里抽;不限 = 通用灵感)
-  $('#btn-random').onclick = () => {
-    const pool = themePool(themeKey);
-    const idea = pool[Math.floor(Math.random() * pool.length)];
-    $('#inp-subject').value = idea.cn;
-    $('#inp-subject-en').value = idea.en;
-    const pick = new Set();
-    while(pick.size < 2) pick.add(STYLES[Math.floor(Math.random() * STYLES.length)][0]);
-    sel.style = pick;
-    renderChips();
-    renderOutputs();
-    toast('已填入随机灵感 🎲' + (themeLabel(themeKey) ? '(主题:' + themeLabel(themeKey) + ')' : ''));
-  };
-
-  // 自定义主题:选择联动 + 保存/取消
-  $('#sel-theme-asm').onchange = e => onThemeChange(e.target.value);
-  $('#sel-theme-batch').onchange = e => onThemeChange(e.target.value);
-  $('#btn-theme-save').onclick = saveTheme;
-  $('#btn-theme-cancel').onclick = () => {
-    editingTheme = '';
-    $('#inp-theme-name').value = '';
-    $('#inp-theme-ideas').value = '';
-    $('#btn-theme-cancel').classList.add('hidden');
-  };
-  $('#btn-theme-new').onclick = () => {
-    switchView('batch');
-    setTimeout(() => {
-      const el = $('#inp-theme-name');
-      if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus(); }
-    }, 80);
-  };
+  // 随机人物
+  $('#btn-random').onclick = randomInspiration;
 
   // 批量生成
   $('#btn-batch-gen').onclick = runBatch;
-  $('#btn-batch-copyall').onclick = () => {
+  $('#btn-batch-copyall').onclick = async () => {
     if(!batchCards.length){ toast('还没有生成','warn'); return; }
-    copyText(batchCards.map((c, i) => batchFullText(c, i)).join('\n\n──────────────\n\n'));
+    const ok = await copyText(batchAllText());
+    if(!ok){ toast('复制失败,结果已保留','bad'); return; }
+    toast('已复制全部 ' + batchCards.length + ' 条,页面已清空 ✓');
+    batchCards = [];
+    renderBatch();
+    $('#batch-summary').textContent = '';
   };
   $('#btn-batch-export').onclick = () => {
     if(!batchCards.length){ toast('还没有生成','warn'); return; }
-    const txt = batchCards.map((c, i) => batchFullText(c, i)).join('\n\n──────────────\n\n');
+    const txt = batchAllText();
     const blob = new Blob(['\ufeff' + txt], {type:'text/plain;charset=utf-8'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1400,15 +1696,32 @@ function bindEvents(){
     setTimeout(() => URL.revokeObjectURL(a.href), 500);
     toast('已导出 ' + batchCards.length + ' 条提示词 ⬇️');
   };
+  $('#btn-batch-mail').onclick = sendBatchMail;
+
+  // 批量:通用负面词 / 格式 / 语言
+  $('#inp-batch-neg').addEventListener('input', () => {
+    try{ localStorage.setItem('pf_batch_neg', $('#inp-batch-neg').value); }catch(e){}
+  });
+  $('#btn-neg-reset').onclick = () => {
+    $('#inp-batch-neg').value = DEFAULT_NEG;
+    try{ localStorage.setItem('pf_batch_neg', DEFAULT_NEG); }catch(e){}
+    toast('已恢复内置默认负面词');
+  };
+  $('#sel-batch-fmt').onchange = () => {
+    try{ localStorage.setItem('pf_batch_fmt', $('#sel-batch-fmt').value); }catch(e){}
+    renderBatch();
+  };
+  $('#sel-batch-lang').onchange = () => {
+    try{ localStorage.setItem('pf_batch_lang', $('#sel-batch-lang').value); }catch(e){}
+    renderBatch();
+  };
+  $('#btn-mail-save').onclick = saveEmailCfg;
 
   // 清空
   $('#btn-clear').onclick = () => {
-    $('#inp-subject').value = '';
-    $('#inp-subject-en').value = '';
     $('#inp-negative').value = '';
-    for(const k of Object.keys(sel)) sel[k].clear();
+    clearCharState();
     aiResult = null;
-    renderChips();
     renderOutputs();
     toast('已清空');
   };
@@ -1416,7 +1729,7 @@ function bindEvents(){
   // 复制 / AI 优化 / 收藏
   $('#btn-copy').onclick = () => copyText(activeText());
   $('#btn-ai-polish').onclick = aiPolish;
-  $('#btn-ai-clear').onclick = () => { aiResult = null; renderOutputs(); toast('已恢复模板结果'); };
+  $('#btn-ai-clear').onclick = () => { aiResult = null; renderOutputs(); toast('已恢复本地结果'); };
   $('#btn-save-lib').onclick = () => {
     const d = aiResult || computeFormats();
     const fmtName = {mj:'Midjourney', sd:'Stable Diffusion', nl:'自然语言'}[currentFmt];
@@ -1514,15 +1827,19 @@ function bindEvents(){
     }
   };
   $('#btn-wipe').onclick = () => {
-    if(confirm('将清除所有本地数据(API 设置、收藏、自定义主题),确定?')){
+    if(confirm('将清除所有本地数据(API 设置、收藏、邮件设置),确定?')){
       localStorage.removeItem('pf_settings');
       localStorage.removeItem('pf_library');
-      localStorage.removeItem('pf_themes');
+      localStorage.removeItem('pf_email');
+      localStorage.removeItem('pf_batch_neg');
+      localStorage.removeItem('pf_batch_fmt');
+      localStorage.removeItem('pf_batch_lang');
       library = [];
-      customThemes = {}; themeKey = ''; editingTheme = ''; batchCards = [];
+      batchCards = [];
       loadSettingsUI();
+      loadEmailUI();
+      loadBatchUI();
       renderLib();
-      renderThemeSelects(); renderThemeList();
       updateApiHints();
       toast('已清除所有本地数据');
     }
@@ -1532,17 +1849,17 @@ function bindEvents(){
 /* ================= 初始化 ================= */
 function init(){
   buildMaps();
-  renderChips();
+  renderCharGroups();
   fillSelect('#sel-ar', ['1:1','4:3','3:2','16:9','2:1','3:4','2:3','9:16'], '16:9');
   fillSelect('#sel-version', ['7','6.1','6','niji 6','5.2'], '7');
   loadSettingsUI();
   loadLib();
-  loadThemes();
+  loadBatchUI();
+  loadEmailUI();
   bindEvents();
+  restoreOpts();
   renderOutputs();
   renderLib();
-  renderThemeSelects();
-  renderThemeList();
   updateApiHints();
 }
 init();
